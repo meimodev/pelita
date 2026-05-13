@@ -1,0 +1,64 @@
+name: pelita_workspace
+
+packages:
+  - apps/*
+  - packages/*
+
+command:
+  bootstrap:
+    environment:
+      sdk: ^3.11.5
+    hooks:
+      post: dart pub get
+
+scripts:
+  analyze:
+    run: dart analyze .
+    exec:
+      concurrency: 4
+    description: Run dart analyze in every package.
+
+  format:
+    run: dart format --set-exit-if-changed .
+    exec:
+      concurrency: 4
+    description: Check formatting in every package.
+
+  format:fix:
+    run: dart format .
+    exec:
+      concurrency: 4
+    description: Apply formatting in every package.
+
+  test:
+    run: flutter test
+    exec:
+      concurrency: 2
+      failFast: false
+    packageFilters:
+      flutter: true
+      dirExists:
+        - test
+    description: Run flutter test in every package that has tests.
+
+  clean:
+    run: flutter clean
+    exec:
+      concurrency: 4
+    description: Run flutter clean in every package.
+
+  run:pelita:
+    run: flutter run
+    exec:
+      orderDependents: true
+    packageFilters:
+      scope: pelita
+    description: Run the pelita mobile app.
+
+  run:pelita_web:
+    run: flutter run -d chrome
+    exec:
+      orderDependents: true
+    packageFilters:
+      scope: pelita_web
+    description: Run the pelita_web app in Chrome.

@@ -1,0 +1,13 @@
+name: pelita_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.11.5
+
+dev_dependencies:
+  melos: ^7.0.0
+
+workspace:
+  - apps/pelita
+  - apps/pelita_web
+  - packages/pelita_shared
