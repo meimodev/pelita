@@ -1,0 +1,148 @@
+{
+  "@@locale": "en",
+  "appTitle": "Pelita",
+  "@appTitle": {
+    "description": "Application name"
+  },
+  "tabHome": "Home",
+  "tabPlans": "Plans",
+  "tabPublish": "Publish",
+  "tabAccount": "Account",
+
+  "accountTitle": "Account",
+  "accountMemberSince": "Member since 2024",
+  "accountSectionLibrary": "YOUR LIBRARY",
+  "accountSectionPelita": "PELITA",
+  "accountSectionSettings": "SETTINGS",
+  "accountFooter": "PELITA · V1.0.3 · MADE WITH CARE",
+  "accountStatPublished": "published",
+  "accountStatFollowers": "followers",
+  "accountStatUps": "ups",
+  "accountChurchRole": "Gereja Anugerah · Worship leader",
+
+  "rowFavorites": "Favorites",
+  "rowFollowing": "Following",
+  "rowTeams": "Teams",
+  "rowNotifications": "Notifications",
+  "rowContribute": "Contribute",
+  "rowTransparency": "Transparency",
+  "rowAIUsage": "AI usage",
+  "rowLanguage": "Language",
+  "rowPrivacyData": "Privacy & data",
+  "rowSignOut": "Sign out",
+  "valueNotificationsNew": "{count} new",
+  "@valueNotificationsNew": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "valueContributeMonthly": "$25/mo",
+  "valueYearInReview": "Year in review",
+  "valueAIUsageThisMonth": "12 / 30 this mo",
+  "valueLanguageEnglish": "English",
+  "valueLanguageIndonesian": "Bahasa Indonesia",
+  "valueNotificationsOnCount": "4 of 8 on",
+
+  "editProfileTitle": "Edit profile",
+  "save": "Save",
+  "changePhoto": "Change photo",
+  "fieldDisplayName": "Display name",
+  "fieldBio": "Bio",
+  "fieldChurch": "Church / affiliation",
+  "fieldRole": "Role",
+  "fieldLanguagesWriteIn": "Languages I write in",
+
+  "settingsTitle": "Settings",
+  "settingsSectionGeneral": "General",
+  "settingsSectionAI": "AI",
+  "settingsSectionNotifications": "Notifications",
+  "settingsSectionPrivacyData": "Privacy & data",
+  "settingsLanguage": "Language",
+  "settingsTheme": "Theme",
+  "settingsDefaultPlanLength": "Default plan length",
+  "valueMatchSystem": "Match system",
+  "valueMinutes": "{n} min",
+  "@valueMinutes": {
+    "placeholders": {"n": {"type": "int"}}
+  },
+  "settingsAIUsageMonth": "AI usage this month",
+  "settingsShowAILabels": "Show AI labels",
+  "settingsAutoScreen": "Auto-screen on publish",
+  "valueOn": "On",
+  "valueOff": "Off",
+  "valueYes": "Yes",
+  "valueNo": "No",
+  "valueAIUsageRatio": "12 / 30",
+  "settingsServiceReminders": "Service reminders",
+  "settingsCommentsShared": "Comments on shared plans",
+  "settingsNewFromFollow": "New from people you follow",
+  "settingsPelitaNews": "Pelita news",
+  "settingsShowInSearch": "Show me in search",
+  "settingsExportData": "Export my data",
+  "settingsDeleteAccount": "Delete my account",
+
+  "notificationsTitle": "Notifications",
+  "notificationsMarkAllRead": "Mark all read",
+  "sectionToday": "Today",
+  "sectionYesterday": "Yesterday",
+  "sectionEarlier": "Earlier",
+
+  "favoritesTitle": "Favorites",
+  "favoritesSavedCount": "{count} saved",
+  "@favoritesSavedCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "chipAll": "All",
+  "chipSermonsCount": "Sermons · {count}",
+  "@chipSermonsCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "chipGamesCount": "Games · {count}",
+  "@chipGamesCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "chipSongsCount": "Songs · {count}",
+  "@chipSongsCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+
+  "followingTitle": "Following",
+  "followingChipFollowing": "Following · {count}",
+  "@followingChipFollowing": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "followingChipFollowers": "Followers · {count}",
+  "@followingChipFollowers": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "btnFollowing": "Following",
+
+  "teamsTitle": "Teams",
+  "teamsEyebrowCount": "You're on {count} teams",
+  "@teamsEyebrowCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "btnSettings": "Settings",
+  "teamsJoinTitle": "Join with an invite link",
+  "teamsJoinSub": "Paste a link someone sent you, or scan a QR code.",
+  "btnPasteLink": "Paste link",
+  "btnScanQR": "Scan QR",
+
+  "languageTitle": "Language",
+  "languageIntro": "Choose how the app speaks to you, and which content language(s) to show.",
+  "languageSectionApp": "APP LANGUAGE",
+  "languageSectionContent": "SHOW CONTENT IN",
+  "languageOptionEnglish": "English",
+  "languageOptionIndonesian": "Bahasa Indonesia",
+  "languageOptionBilingual": "Bilingual content",
+  "languageAboutLabel": "About translation: ",
+  "languageAboutBody": "Pelita can translate any sermon for reading. Translations aren't stored — they're regenerated each view. Original is always shown alongside.",
+
+  "aboutTitle": "About",
+  "aboutVersionLine": "VERSION 1.0.3 · BUILD 247",
+  "aboutTagline": "Pelita means \"oil lamp.\" A quiet, free, ad-free tool for the people who lead worship.",
+  "aboutLinkTerms": "Terms of Service",
+  "aboutLinkPrivacy": "Privacy Policy",
+  "aboutLinkAcknowledgements": "Acknowledgements",
+  "aboutLinkTour": "Show the welcome tour again",
+  "aboutLinkSupport": "Support email",
+  "aboutFooter": "MADE BY A SMALL TEAM IN JAKARTA AND ELSEWHERE."
+}

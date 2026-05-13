@@ -1,0 +1,145 @@
+{
+  "@@locale": "id",
+  "appTitle": "Pelita",
+  "tabHome": "Beranda",
+  "tabPlans": "Rencana",
+  "tabPublish": "Terbitkan",
+  "tabAccount": "Akun",
+
+  "accountTitle": "Akun",
+  "accountMemberSince": "Anggota sejak 2024",
+  "accountSectionLibrary": "PUSTAKA ANDA",
+  "accountSectionPelita": "PELITA",
+  "accountSectionSettings": "PENGATURAN",
+  "accountFooter": "PELITA · V1.0.3 · DIBUAT DENGAN HATI",
+  "accountStatPublished": "terbit",
+  "accountStatFollowers": "pengikut",
+  "accountStatUps": "suka",
+  "accountChurchRole": "Gereja Anugerah · Pemimpin pujian",
+
+  "rowFavorites": "Favorit",
+  "rowFollowing": "Mengikuti",
+  "rowTeams": "Tim",
+  "rowNotifications": "Notifikasi",
+  "rowContribute": "Berkontribusi",
+  "rowTransparency": "Transparansi",
+  "rowAIUsage": "Pemakaian AI",
+  "rowLanguage": "Bahasa",
+  "rowPrivacyData": "Privasi & data",
+  "rowSignOut": "Keluar",
+  "valueNotificationsNew": "{count} baru",
+  "@valueNotificationsNew": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "valueContributeMonthly": "$25/bln",
+  "valueYearInReview": "Tinjauan tahunan",
+  "valueAIUsageThisMonth": "12 / 30 bln ini",
+  "valueLanguageEnglish": "English",
+  "valueLanguageIndonesian": "Bahasa Indonesia",
+  "valueNotificationsOnCount": "4 dari 8 aktif",
+
+  "editProfileTitle": "Ubah profil",
+  "save": "Simpan",
+  "changePhoto": "Ganti foto",
+  "fieldDisplayName": "Nama tampilan",
+  "fieldBio": "Bio",
+  "fieldChurch": "Gereja / afiliasi",
+  "fieldRole": "Peran",
+  "fieldLanguagesWriteIn": "Bahasa yang saya tulis",
+
+  "settingsTitle": "Pengaturan",
+  "settingsSectionGeneral": "Umum",
+  "settingsSectionAI": "AI",
+  "settingsSectionNotifications": "Notifikasi",
+  "settingsSectionPrivacyData": "Privasi & data",
+  "settingsLanguage": "Bahasa",
+  "settingsTheme": "Tema",
+  "settingsDefaultPlanLength": "Durasi rencana bawaan",
+  "valueMatchSystem": "Ikut sistem",
+  "valueMinutes": "{n} mnt",
+  "@valueMinutes": {
+    "placeholders": {"n": {"type": "int"}}
+  },
+  "settingsAIUsageMonth": "Pemakaian AI bulan ini",
+  "settingsShowAILabels": "Tampilkan label AI",
+  "settingsAutoScreen": "Skrining otomatis saat terbit",
+  "valueOn": "Aktif",
+  "valueOff": "Nonaktif",
+  "valueYes": "Ya",
+  "valueNo": "Tidak",
+  "valueAIUsageRatio": "12 / 30",
+  "settingsServiceReminders": "Pengingat ibadah",
+  "settingsCommentsShared": "Komentar pada rencana bersama",
+  "settingsNewFromFollow": "Baru dari orang yang diikuti",
+  "settingsPelitaNews": "Kabar Pelita",
+  "settingsShowInSearch": "Tampilkan saya di pencarian",
+  "settingsExportData": "Ekspor data saya",
+  "settingsDeleteAccount": "Hapus akun saya",
+
+  "notificationsTitle": "Notifikasi",
+  "notificationsMarkAllRead": "Tandai semua dibaca",
+  "sectionToday": "Hari ini",
+  "sectionYesterday": "Kemarin",
+  "sectionEarlier": "Sebelumnya",
+
+  "favoritesTitle": "Favorit",
+  "favoritesSavedCount": "{count} tersimpan",
+  "@favoritesSavedCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "chipAll": "Semua",
+  "chipSermonsCount": "Khotbah · {count}",
+  "@chipSermonsCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "chipGamesCount": "Permainan · {count}",
+  "@chipGamesCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "chipSongsCount": "Lagu · {count}",
+  "@chipSongsCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+
+  "followingTitle": "Mengikuti",
+  "followingChipFollowing": "Mengikuti · {count}",
+  "@followingChipFollowing": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "followingChipFollowers": "Pengikut · {count}",
+  "@followingChipFollowers": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "btnFollowing": "Diikuti",
+
+  "teamsTitle": "Tim",
+  "teamsEyebrowCount": "Anda di {count} tim",
+  "@teamsEyebrowCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "btnSettings": "Pengaturan",
+  "teamsJoinTitle": "Gabung dengan tautan undangan",
+  "teamsJoinSub": "Tempel tautan yang dikirim seseorang, atau pindai QR.",
+  "btnPasteLink": "Tempel tautan",
+  "btnScanQR": "Pindai QR",
+
+  "languageTitle": "Bahasa",
+  "languageIntro": "Pilih bahasa aplikasi, dan bahasa konten yang ditampilkan.",
+  "languageSectionApp": "BAHASA APLIKASI",
+  "languageSectionContent": "TAMPILKAN KONTEN DALAM",
+  "languageOptionEnglish": "English",
+  "languageOptionIndonesian": "Bahasa Indonesia",
+  "languageOptionBilingual": "Konten dwibahasa",
+  "languageAboutLabel": "Tentang terjemahan: ",
+  "languageAboutBody": "Pelita dapat menerjemahkan khotbah apa pun untuk dibaca. Terjemahan tidak disimpan — dihasilkan ulang tiap kali dibuka. Naskah asli selalu ditampilkan berdampingan.",
+
+  "aboutTitle": "Tentang",
+  "aboutVersionLine": "VERSI 1.0.3 · BUILD 247",
+  "aboutTagline": "Pelita berarti \"lampu minyak.\" Alat yang tenang, gratis, tanpa iklan untuk para pemimpin ibadah.",
+  "aboutLinkTerms": "Syarat Layanan",
+  "aboutLinkPrivacy": "Kebijakan Privasi",
+  "aboutLinkAcknowledgements": "Ucapan Terima Kasih",
+  "aboutLinkTour": "Tampilkan tur sambutan lagi",
+  "aboutLinkSupport": "Email dukungan",
+  "aboutFooter": "DIBUAT OLEH TIM KECIL DI JAKARTA DAN TEMPAT LAIN."
+}

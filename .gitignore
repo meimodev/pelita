@@ -61,3 +61,7 @@ melos_*.iml
 .env
 .env.*
 !.env.example
+
+# genererated files
+*.g.dart
+*.freezed.dart
