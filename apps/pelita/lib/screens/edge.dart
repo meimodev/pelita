@@ -157,6 +157,7 @@ class ScreenContentRemoved extends StatelessWidget {
         children: [
           PNav(
             title: 'Plan editor',
+            onBack: () => smartBack(context, fallback: '/plans'),
             trailing: [PCircleBtn(child: PIcon.more(color: PColors.ink))],
           ),
           Expanded(
@@ -438,142 +439,120 @@ class ScreenSuspended extends StatelessWidget {
   }
 }
 
-class ScreenAIQuotaModal extends StatelessWidget {
-  const ScreenAIQuotaModal({super.key});
+class AIQuotaModal extends StatelessWidget {
+  const AIQuotaModal({super.key});
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: PColors.night.withValues(alpha: 0.55),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Container(
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              color: PColors.cream,
-              borderRadius: BorderRadius.circular(22),
+    return Padding(
+      padding: const EdgeInsets.all(22),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: PColors.night,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Center(
+                  child: PIcon.spark(color: PColors.flame, size: 18),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'AI USAGE · MONTHLY CAP',
+                  style: PType.eyebrow(color: PColors.flameDeep),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Text(
+            "You've used 30 of 30 AI generations this month.",
+            style: PType.serif(size: 22, weight: FontWeight.w500, height: 1.15),
+          ),
+          const SizedBox(height: 10),
+          RichText(
+            text: TextSpan(
+              style: PType.sans(size: 13, color: PColors.ink2, height: 1.55),
+              children: [
+                const TextSpan(
+                  text:
+                      'We cap AI to keep Pelita free and sustainable. Your cap resets ',
+                ),
+                TextSpan(
+                  text: 'June 1',
+                  style: PType.sans(
+                    size: 13,
+                    color: PColors.ink2,
+                    weight: FontWeight.w600,
+                  ),
+                ),
+                const TextSpan(text: ' (in 18 days).'),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: pcardDecoration().copyWith(
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: PColors.night,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Center(
-                        child: PIcon.spark(color: PColors.flame, size: 18),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'AI USAGE · MONTHLY CAP',
-                        style: PType.eyebrow(color: PColors.flameDeep),
+                    Expanded(child: Text('THIS MONTH', style: PType.eyebrow())),
+                    Text(
+                      '30 / 30',
+                      style: PType.mono(
+                        size: 13,
+                        weight: FontWeight.w600,
+                        color: PColors.ink,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 14),
-                Text(
-                  "You've used 30 of 30 AI generations this month.",
-                  style: PType.serif(
-                    size: 22,
-                    weight: FontWeight.w500,
-                    height: 1.15,
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(2),
+                  child: const LinearProgressIndicator(
+                    value: 1,
+                    minHeight: 4,
+                    backgroundColor: PColors.creamWarm,
+                    valueColor: AlwaysStoppedAnimation(PColors.flame),
                   ),
-                ),
-                const SizedBox(height: 10),
-                RichText(
-                  text: TextSpan(
-                    style: PType.sans(
-                      size: 13,
-                      color: PColors.ink2,
-                      height: 1.55,
-                    ),
-                    children: [
-                      const TextSpan(
-                        text:
-                            'We cap AI to keep Pelita free and sustainable. Your cap resets ',
-                      ),
-                      TextSpan(
-                        text: 'June 1',
-                        style: PType.sans(
-                          size: 13,
-                          color: PColors.ink2,
-                          weight: FontWeight.w600,
-                        ),
-                      ),
-                      const TextSpan(text: ' (in 18 days).'),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: pcardDecoration().copyWith(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text('THIS MONTH', style: PType.eyebrow()),
-                          ),
-                          Text(
-                            '30 / 30',
-                            style: PType.mono(
-                              size: 13,
-                              weight: FontWeight.w600,
-                              color: PColors.ink,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(2),
-                        child: const LinearProgressIndicator(
-                          value: 1,
-                          minHeight: 4,
-                          backgroundColor: PColors.creamWarm,
-                          valueColor: AlwaysStoppedAnimation(PColors.flame),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: PBtn(
-                        label: 'OK',
-                        kind: PBtnKind.secondary,
-                        block: true,
-                        onPressed: () => context.pop(),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: PBtn(
-                        label: 'Write without AI',
-                        block: true,
-                        onPressed: () => context.pop(),
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ),
           ),
-        ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: PBtn(
+                  label: 'OK',
+                  kind: PBtnKind.secondary,
+                  block: true,
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: PBtn(
+                  label: 'Write without AI',
+                  block: true,
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -586,10 +565,18 @@ class ScreenDeleteAccount extends StatelessWidget {
     return PFrame(
       child: Column(
         children: [
-          PNav(title: 'Delete account'),
+          PNav(
+            title: 'Delete account',
+            onBack: () => smartBack(context, fallback: '/account'),
+          ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(18, 4, 18, 100),
+              padding: const EdgeInsets.fromLTRB(
+                PSpace.gutter,
+                PSpace.xs,
+                PSpace.gutter,
+                PSpace.tabClear,
+              ),
               children: [
                 Container(
                   padding: const EdgeInsets.all(14),

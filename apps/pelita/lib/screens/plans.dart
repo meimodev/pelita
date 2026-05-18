@@ -2,19 +2,23 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../data/fake_api.dart';
 import '../ui/primitives.dart';
+import 'finalize_claim_dialog.dart';
 
-class ScreenPlansList extends StatelessWidget {
+class ScreenPlansList extends ConsumerWidget {
   const ScreenPlansList({super.key});
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final session = ref.watch(publishedPlansProvider);
     return PFrame(
       child: Column(
         children: [
           PNav(
-            title: 'Plans',
+            title: l.tabPlans,
             back: false,
-            eyebrow: 'Sunday in 2 days',
+            eyebrow: l.sundayInDays(2),
             trailing: [
               PCircleBtn(
                 bg: PColors.flame,
@@ -28,12 +32,12 @@ class ScreenPlansList extends StatelessWidget {
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 18),
-              children: const [
-                PChip('Upcoming · 3', active: true),
-                SizedBox(width: 6),
-                PChip('Shared · 2'),
-                SizedBox(width: 6),
-                PChip('Past · 12'),
+              children: [
+                PChip(l.upcomingCount(3), active: true),
+                const SizedBox(width: 6),
+                PChip(l.sharedCount(2)),
+                const SizedBox(width: 6),
+                PChip(l.pastCount(12)),
               ],
             ),
           ),
@@ -41,77 +45,59 @@ class ScreenPlansList extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: 18),
               children: [
-                PlanCard(
-                  date: 'Sun May 17 · 09:00',
-                  theme: 'Held in his hand — perseverance',
-                  status: PlanStatus.draft,
-                  n: '4',
-                  dur: '28 min',
-                  shared: true,
-                  onTap: () => context.push('/plans/editor'),
-                ),
-                const SizedBox(height: 10),
-                PlanCard(
-                  date: 'Wed May 14 · 19:00',
-                  theme: 'Youth night — identity in Christ',
-                  status: PlanStatus.ready,
-                  n: '3',
-                  dur: '22 min',
-                  onTap: () => context.push('/plans/editor'),
-                ),
-                const SizedBox(height: 10),
-                PlanCard(
-                  date: 'Sun May 24 · 09:00',
-                  theme: 'Communion service',
-                  status: PlanStatus.draft,
-                  n: '3',
-                  dur: '18 min',
-                  onTap: () => context.push('/plans/editor'),
-                ),
-                const SizedBox(height: 24),
-                Text('RECURRING TEMPLATE', style: PType.eyebrow()),
-                const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: PColors.creamWarm,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: PColors.borderStrong),
+                for (var i = 0; i < session.length; i++) ...[
+                  PFadeInRise(
+                    key: ValueKey('plan-session-${session[i].date}'),
+                    delay: PMotion.stagger * i,
+                    child: PlanCard(
+                      date: session[i].date,
+                      theme: session[i].theme,
+                      status: session[i].status,
+                      n: session[i].n,
+                      dur: session[i].dur,
+                      shared: false,
+                      onTap: () => context.push('/plans/live'),
+                    ),
                   ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: PColors.white,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Center(
-                          child: PIcon.refresh(color: PColors.flameDeep),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Sunday 9am main service',
-                              style: PType.sans(
-                                size: 14,
-                                weight: FontWeight.w600,
-                              ),
-                            ),
-                            Text(
-                              'Auto-creates Tue morning · 5 used',
-                              style: PType.sans(size: 12, color: PColors.mute),
-                            ),
-                          ],
-                        ),
-                      ),
-                      PIcon.chev(color: PColors.mute),
-                    ],
+                  const SizedBox(height: 10),
+                ],
+                PFadeInRise(
+                  key: const ValueKey('plan-fixed-may17'),
+                  delay: PMotion.stagger * session.length,
+                  child: PlanCard(
+                    date: 'Sun May 17 · 09:00',
+                    theme: 'Held in his hand — perseverance',
+                    status: PlanStatus.draft,
+                    n: '4',
+                    dur: '28 min',
+                    shared: true,
+                    onTap: () => context.push('/plans/editor'),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                PFadeInRise(
+                  key: const ValueKey('plan-fixed-may14'),
+                  delay: PMotion.stagger * (session.length + 1),
+                  child: PlanCard(
+                    date: 'Wed May 14 · 19:00',
+                    theme: 'Youth night — identity in Christ',
+                    status: PlanStatus.ready,
+                    n: '3',
+                    dur: '22 min',
+                    onTap: () => context.push('/plans/editor'),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                PFadeInRise(
+                  key: const ValueKey('plan-fixed-may24'),
+                  delay: PMotion.stagger * (session.length + 2),
+                  child: PlanCard(
+                    date: 'Sun May 24 · 09:00',
+                    theme: 'Communion service',
+                    status: PlanStatus.draft,
+                    n: '3',
+                    dur: '18 min',
+                    onTap: () => context.push('/plans/editor'),
                   ),
                 ),
                 const SizedBox(height: 80),
@@ -124,24 +110,48 @@ class ScreenPlansList extends StatelessWidget {
   }
 }
 
-class ScreenNewPlanSetup extends StatelessWidget {
+class ScreenNewPlanSetup extends ConsumerWidget {
   const ScreenNewPlanSetup({super.key});
+
+  Future<void> _draftWithPelita(BuildContext context, WidgetRef ref) async {
+    final locale = ref.read(localeProvider);
+    final l = AppLocalizations.of(context);
+    final draft = await fakeApi.createPlan(
+      theme: l.demoSampleTheme,
+      audience: 'Adults',
+      length: '30 min',
+      locale: locale,
+    );
+    ref.read(currentPlanProvider.notifier).setDraft(draft);
+    if (context.mounted) context.push('/plans/new/thinking');
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
     return PFrame(
       child: Column(
         children: [
-          PNav(title: 'New plan', eyebrow: 'Step 1 of 2'),
+          PNav(
+            title: l.newPlan,
+            eyebrow: l.stepXOfY(1, 2),
+            onBack: () => smartBack(context, fallback: '/plans'),
+          ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(18, 4, 18, 100),
+              padding: const EdgeInsets.fromLTRB(
+                PSpace.gutter,
+                PSpace.xs,
+                PSpace.gutter,
+                PSpace.tabClear,
+              ),
               children: [
                 Text(
-                  'Tell us what this service is for. Pelita will draft a starter plan — you stay in control.',
+                  l.newPlanIntro,
                   style: PType.sans(size: 14, color: PColors.ink2, height: 1.5),
                 ),
                 const SizedBox(height: 22),
-                Text('WHEN', style: PType.eyebrow()),
+                Text(l.when, style: PType.eyebrow()),
                 const SizedBox(height: 8),
                 Container(
                   decoration: pcardDecoration().copyWith(
@@ -151,20 +161,20 @@ class ScreenNewPlanSetup extends StatelessWidget {
                     children: [
                       _SettingRow(
                         icon: PIcon.cal(color: PColors.mute),
-                        label: 'Date',
+                        label: l.date,
                         value: 'Sun, May 17',
                       ),
                       const Divider(height: 1, color: PColors.border),
                       _SettingRow(
                         icon: PIcon.clock(color: PColors.mute),
-                        label: 'Start',
+                        label: l.start,
                         value: '9:00 AM',
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 22),
-                Text('THEME OR SERMON TOPIC', style: PType.eyebrow()),
+                Text(l.themeOrSermonTopic, style: PType.eyebrow()),
                 const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.all(14),
@@ -184,7 +194,7 @@ class ScreenNewPlanSetup extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'perseverance in the long middle of faith',
+                        l.demoSampleTheme,
                         style: PType.sans(size: 16, weight: FontWeight.w500),
                       ),
                       const SizedBox(height: 10),
@@ -192,7 +202,7 @@ class ScreenNewPlanSetup extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              '4 THEMES DETECTED',
+                              l.themesDetected(4),
                               style: PType.eyebrow(),
                             ),
                           ),
@@ -210,28 +220,28 @@ class ScreenNewPlanSetup extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: _DropdownCard(label: 'AUDIENCE', value: 'Adults'),
+                      child: _DropdownCard(label: l.audience, value: 'Adults'),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: _DropdownCard(label: 'LENGTH', value: '30 min'),
+                      child: _DropdownCard(label: l.length, value: '30 min'),
                     ),
                   ],
                 ),
                 const SizedBox(height: 22),
-                Text('INCLUDE', style: PType.eyebrow()),
+                Text(l.includeSection, style: PType.eyebrow()),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
                   children: [
-                    for (final (label, on) in const [
-                      ('Opening', true),
-                      ('Song', true),
-                      ('Sermon', true),
-                      ('Game', true),
-                      ('Communion', false),
-                      ('Closing prayer', true),
+                    for (final (label, on) in [
+                      (l.opening, true),
+                      (l.song, true),
+                      (l.sermon, true),
+                      (l.game, true),
+                      (l.communion, false),
+                      (l.closingPrayer, true),
                     ])
                       PChip(
                         label,
@@ -241,7 +251,7 @@ class ScreenNewPlanSetup extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 22),
-                Text('LANGUAGE', style: PType.eyebrow()),
+                Text(l.language, style: PType.eyebrow()),
                 const SizedBox(height: 8),
                 _DropdownCard(label: '', value: 'English'),
               ],
@@ -257,7 +267,7 @@ class ScreenNewPlanSetup extends StatelessWidget {
               children: [
                 Expanded(
                   child: PBtn(
-                    label: 'Start blank',
+                    label: l.startBlank,
                     kind: PBtnKind.secondary,
                     block: true,
                     onPressed: () => context.push('/plans/editor'),
@@ -266,10 +276,10 @@ class ScreenNewPlanSetup extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: PBtn(
-                    label: 'Draft with Pelita',
+                    label: l.draftWithPelita,
                     block: true,
                     icon: PIcon.spark(size: 12, color: PColors.night),
-                    onPressed: () => context.push('/plans/new/thinking'),
+                    onPressed: () => _draftWithPelita(context, ref),
                   ),
                 ),
               ],
@@ -351,6 +361,7 @@ class _ScreenAIThinkingState extends ConsumerState<ScreenAIThinking>
     with SingleTickerProviderStateMixin {
   Timer? _t;
   late final AnimationController _pulse;
+  bool _reducedMotion = false;
 
   @override
   void initState() {
@@ -358,19 +369,43 @@ class _ScreenAIThinkingState extends ConsumerState<ScreenAIThinking>
     _pulse = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1400),
-    )..repeat(reverse: true);
+    );
     ref.read(aiThinkingProvider.notifier).reset();
     _t = Timer.periodic(const Duration(milliseconds: 700), (timer) {
       final n = ref.read(aiThinkingProvider).doneStepCount;
       if (n >= 5) {
         timer.cancel();
-        Future.delayed(const Duration(milliseconds: 600), () {
-          if (mounted) context.go('/plans/new/proposal');
-        });
+        Future.delayed(const Duration(milliseconds: 400), _hydrateAndGo);
       } else {
         ref.read(aiThinkingProvider.notifier).advance();
       }
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    if (reduce == _reducedMotion) return;
+    _reducedMotion = reduce;
+    if (reduce) {
+      _pulse.stop();
+      _pulse.value = 0.5;
+    } else if (!_pulse.isAnimating) {
+      _pulse.repeat(reverse: true);
+    }
+  }
+
+  Future<void> _hydrateAndGo() async {
+    final locale = ref.read(localeProvider);
+    final draft = ref.read(currentPlanProvider).draft;
+    if (draft == null) {
+      if (mounted) context.go('/plans/new/proposal');
+      return;
+    }
+    final elements = await fakeApi.getStarterProposal(draft, locale);
+    ref.read(planElementsProvider.notifier).loadFromProposal(elements);
+    if (mounted) context.go('/plans/new/proposal');
   }
 
   @override
@@ -382,12 +417,13 @@ class _ScreenAIThinkingState extends ConsumerState<ScreenAIThinking>
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final steps = [
-      'Reading your theme',
-      'Choosing service shape',
-      'Matching content from the library',
-      'Balancing tone and pacing',
-      'Composing rationale',
+      l.readingYourTheme,
+      l.choosingServiceShape,
+      l.matchingContent,
+      l.balancingTone,
+      l.composingRationale,
     ];
     final done = ref.watch(aiThinkingProvider).doneStepCount;
     return PFrame(
@@ -442,14 +478,14 @@ class _ScreenAIThinkingState extends ConsumerState<ScreenAIThinking>
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'Drafting your service…',
+                    l.draftingYourService,
                     style: PType.serif(size: 26, weight: FontWeight.w500),
                   ),
                   const SizedBox(height: 8),
                   SizedBox(
                     width: 280,
                     child: Text(
-                      "This usually takes 10–15 seconds. You'll be able to swap anything Pelita picks.",
+                      l.draftingExplanation,
                       textAlign: TextAlign.center,
                       style: PType.sans(
                         size: 14,
@@ -516,7 +552,7 @@ class _ScreenAIThinkingState extends ConsumerState<ScreenAIThinking>
                   TextButton(
                     onPressed: () => context.pop(),
                     child: Text(
-                      'Cancel',
+                      l.cancel,
                       style: PType.sans(
                         size: 13,
                         weight: FontWeight.w600,
@@ -535,47 +571,41 @@ class _ScreenAIThinkingState extends ConsumerState<ScreenAIThinking>
   }
 }
 
-class ScreenStarterProposal extends StatelessWidget {
+class ScreenStarterProposal extends ConsumerWidget {
   const ScreenStarterProposal({super.key});
+
+  String _labelFor(AppLocalizations l, String type) {
+    switch (type) {
+      case 'song':
+        return l.openingSong;
+      case 'game':
+        return l.groupGame;
+      case 'sermon':
+        return l.sermon;
+      case 'prayer':
+        return l.closingPrayer;
+      default:
+        return type;
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final raw = ref.watch(planElementsProvider);
+    final draft = ref.watch(currentPlanProvider).draft;
+    final themeTitle = draft?.theme ?? l.demoSampleTheme;
     final elements = [
-      (
-        1,
-        'song',
-        'Opening song',
-        'Pelita kaki ku',
-        '4 min · Ayu Wijaya · Key of G',
-        true,
-        false,
-      ),
-      (
-        2,
-        'game',
-        'Group game',
-        'Mountain or molehill?',
-        '12 min · Medium energy · Adults',
-        true,
-        false,
-      ),
-      (
-        3,
-        'sermon',
-        'Sermon',
-        'Held in his hand',
-        '18 min · Pdt. Surya · Romans 8',
-        false,
-        true,
-      ),
-      (
-        4,
-        'prayer',
-        'Closing prayer',
-        'A blessing to take home',
-        '2 min · Pelita-drafted',
-        true,
-        false,
-      ),
+      for (var i = 0; i < raw.length; i++)
+        (
+          i + 1,
+          raw[i].type,
+          _labelFor(l, raw[i].type),
+          raw[i].title,
+          '${raw[i].dur} · ${raw[i].sub}',
+          raw[i].ai,
+          false,
+        ),
     ];
     return PFrame(
       child: Column(
@@ -595,10 +625,10 @@ class ScreenStarterProposal extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text("PELITA'S DRAFT", style: PType.eyebrow()),
+                      Text(l.pelitasDraft, style: PType.eyebrow()),
                       const SizedBox(height: 4),
                       Text(
-                        'Held in his hand —\nperseverance',
+                        themeTitle,
                         style: PType.serif(
                           size: 28,
                           weight: FontWeight.w500,
@@ -611,14 +641,14 @@ class ScreenStarterProposal extends StatelessWidget {
                           PIcon.cal(color: PColors.mute, size: 14),
                           const SizedBox(width: 4),
                           Text(
-                            'Sun May 17 · 9 AM',
+                            l.proposalDateLine,
                             style: PType.sans(size: 13, color: PColors.mute),
                           ),
                           const SizedBox(width: 12),
                           PIcon.clock(color: PColors.mute, size: 14),
                           const SizedBox(width: 4),
                           Text(
-                            '~28 min',
+                            l.proposalDur,
                             style: PType.sans(size: 13, color: PColors.mute),
                           ),
                         ],
@@ -630,13 +660,13 @@ class ScreenStarterProposal extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 18),
                   child: PAIPanel(
-                    title: 'Why these picks',
-                    sub: 'Edit, regenerate, or swap anything below.',
+                    title: l.whyThesePicks,
+                    sub: l.editRegenerateOrSwap,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'For a 30-minute service on perseverance, I opened with a quiet song to lower the room\'s pulse, then a short game that puts "small worries" in the group\'s hands — a tactile lead-in to a sermon about being held. Closing prayer mirrors the song\'s key.',
+                          l.proposalRationale,
                           style: PType.serif(
                             size: 15,
                             height: 1.55,
@@ -647,12 +677,12 @@ class ScreenStarterProposal extends StatelessWidget {
                         Row(
                           children: [
                             PBtnMini(
-                              label: 'Regenerate',
+                              label: l.regenerate,
                               icon: PIcon.refresh(size: 12),
                             ),
                             const SizedBox(width: 8),
                             PBtnMini(
-                              label: 'Tell Pelita what to change',
+                              label: l.tellPelitaWhatToChange,
                               icon: PIcon.spark(size: 12),
                             ),
                           ],
@@ -720,7 +750,7 @@ class ScreenStarterProposal extends StatelessWidget {
                                     if (e.$7) ...[
                                       const SizedBox(width: 6),
                                       Text(
-                                        '· Pinned',
+                                        '· ${l.pinned}',
                                         style: PType.sans(
                                           size: 10,
                                           weight: FontWeight.w600,
@@ -751,14 +781,20 @@ class ScreenStarterProposal extends StatelessWidget {
                                 Row(
                                   children: [
                                     PBtnMini(
-                                      label: 'Swap',
+                                      label: l.swap,
                                       icon: PIcon.swap(size: 12),
-                                      onPressed: () =>
-                                          context.push('/plans/swap'),
+                                      onPressed: () => PSheet.show(
+                                        context,
+                                        builder: (_) => SwapSheet(
+                                          index: e.$1 - 1,
+                                          current: raw[e.$1 - 1],
+                                        ),
+                                        draggableScrollable: true,
+                                      ),
                                     ),
                                     const SizedBox(width: 6),
                                     PBtnMini(
-                                      label: 'Regenerate',
+                                      label: l.regenerate,
                                       icon: PIcon.refresh(size: 12),
                                     ),
                                   ],
@@ -792,7 +828,7 @@ class ScreenStarterProposal extends StatelessWidget {
                           PIcon.plus(size: 16, color: PColors.flameDeep),
                           const SizedBox(width: 6),
                           Text(
-                            'Add element',
+                            l.addElement,
                             style: PType.sans(
                               size: 14,
                               weight: FontWeight.w600,
@@ -804,7 +840,7 @@ class ScreenStarterProposal extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 100),
+                const SizedBox(height: PSpace.tabClear),
               ],
             ),
           ),
@@ -818,7 +854,7 @@ class ScreenStarterProposal extends StatelessWidget {
               children: [
                 Expanded(
                   child: PBtn(
-                    label: 'Discard',
+                    label: l.discard,
                     kind: PBtnKind.secondary,
                     block: true,
                     onPressed: () => context.pop(),
@@ -827,7 +863,7 @@ class ScreenStarterProposal extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: PBtn(
-                    label: 'Keep & open',
+                    label: l.keepAndOpen,
                     block: true,
                     onPressed: () => context.go('/plans/editor'),
                   ),
@@ -841,241 +877,233 @@ class ScreenStarterProposal extends StatelessWidget {
   }
 }
 
-class ScreenSwapSheet extends StatefulWidget {
-  const ScreenSwapSheet({super.key});
+class SwapSheet extends ConsumerStatefulWidget {
+  final int index;
+  final PlanElement current;
+  const SwapSheet({super.key, required this.index, required this.current});
   @override
-  State<ScreenSwapSheet> createState() => _ScreenSwapSheetState();
+  ConsumerState<SwapSheet> createState() => _SwapSheetState();
 }
 
-class _ScreenSwapSheetState extends State<ScreenSwapSheet> {
-  int selected = 1;
+class _SwapSheetState extends ConsumerState<SwapSheet> {
+  late Future<List<PlanElement>> _future;
+  int _selected = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final locale = ref.read(localeProvider);
+    _future = fakeApi.getSwapAlternatives(widget.current, locale);
+  }
+
+  void _commit(List<PlanElement> alts) {
+    if (alts.isEmpty) {
+      Navigator.of(context).pop();
+      return;
+    }
+    final chosen = alts[_selected];
+    final next = PlanElement(
+      type: chosen.type,
+      time: widget.current.time,
+      dur: chosen.dur,
+      title: chosen.title,
+      sub: chosen.sub,
+      ai: chosen.ai,
+      swapped: true,
+      missing: chosen.missing,
+    );
+    ref.read(planElementsProvider.notifier).replaceAt(widget.index, next);
+    Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final options = [
-      (
-        'Two stones, one promise',
-        'Bryan Ng',
-        '10 min · Low energy · No materials',
-        'Same theme, calmer energy',
-      ),
-      (
-        'Whispers across the room',
-        'Ruth Halim',
-        '8 min · Medium energy · Paper',
-        'Best fit — community + perseverance',
-      ),
-      (
-        'The folded paper',
-        'Linda Pong',
-        '14 min · Low energy · Origami',
-        'Tactile, but might run long',
-      ),
-    ];
-    return Scaffold(
-      backgroundColor: PColors.night.withValues(alpha: 0.45),
-      body: SafeArea(
-        bottom: false,
-        child: Column(
+    final l = AppLocalizations.of(context);
+    return FutureBuilder<List<PlanElement>>(
+      future: _future,
+      builder: (context, snap) {
+        final options = snap.data ?? const <PlanElement>[];
+        Widget iconFor(String type) {
+          switch (type) {
+            case 'song':
+              return PIcon.note(color: PColors.brick);
+            case 'game':
+              return PIcon.game(color: PColors.sage);
+            case 'sermon':
+              return PIcon.doc(color: PColors.night);
+            default:
+              return PIcon.flame(color: PColors.flameDeep);
+          }
+        }
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Spacer(),
-            Container(
-              decoration: const BoxDecoration(
-                color: PColors.cream,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-              ),
-              padding: const EdgeInsets.only(bottom: 28),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 6, 24, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Center(
+                  Text(
+                    l.swapElementN(widget.index + 1),
+                    style: PType.eyebrow(),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l.pickAReplacement,
+                    style: PType.serif(size: 22, weight: FontWeight.w500),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l.currently(widget.current.title),
+                    style: PType.sans(size: 13, color: PColors.mute),
+                  ),
+                ],
+              ),
+            ),
+            if (!snap.hasData)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 30),
+                child: Center(
+                  child: SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                ),
+              )
+            else if (options.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 20,
+                ),
+                child: Text(
+                  l.noAlternatives,
+                  style: PType.sans(size: 13, color: PColors.mute),
+                ),
+              )
+            else
+              for (var i = 0; i < options.length; i++)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
+                  child: InkWell(
+                    onTap: () => setState(() => _selected = i),
+                    borderRadius: BorderRadius.circular(14),
                     child: Container(
-                      margin: const EdgeInsets.symmetric(vertical: 10),
-                      width: 40,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        color: PColors.borderStrong,
-                        borderRadius: BorderRadius.circular(3),
+                      padding: const EdgeInsets.all(14),
+                      decoration:
+                          pcardDecoration(
+                            borderColor: i == _selected
+                                ? PColors.flame
+                                : PColors.border,
+                          ).copyWith(
+                            borderRadius: BorderRadius.circular(14),
+                            boxShadow: i == _selected
+                                ? [
+                                    BoxShadow(
+                                      color: PColors.flameWash.withValues(
+                                        alpha: 0.7,
+                                      ),
+                                      blurRadius: 0,
+                                      spreadRadius: 4,
+                                    ),
+                                  ]
+                                : PShadows.sm,
+                          ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: PColors.creamWarm,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Center(child: iconFor(options[i].type)),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  options[i].title,
+                                  style: PType.serif(
+                                    size: 16,
+                                    weight: FontWeight.w500,
+                                  ),
+                                ),
+                                Text(
+                                  '${options[i].dur} · ${options[i].sub}',
+                                  style: PType.sans(
+                                    size: 12,
+                                    color: PColors.mute,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            margin: const EdgeInsets.only(top: 2),
+                            width: 22,
+                            height: 22,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: i == _selected
+                                  ? PColors.flame
+                                  : Colors.transparent,
+                              border: i == _selected
+                                  ? null
+                                  : Border.all(
+                                      color: PColors.borderStrong,
+                                      width: 1.5,
+                                    ),
+                            ),
+                            child: i == _selected
+                                ? Center(
+                                    child: PIcon.check(
+                                      size: 14,
+                                      color: PColors.white,
+                                    ),
+                                  )
+                                : null,
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 6, 24, 14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('SWAP ELEMENT · 2', style: PType.eyebrow()),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Pick a different game',
-                          style: PType.serif(size: 22, weight: FontWeight.w500),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Currently: Mountain or molehill?',
-                          style: PType.sans(size: 13, color: PColors.mute),
-                        ),
-                      ],
+                ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: PBtn(
+                      label: l.cancel,
+                      kind: PBtnKind.secondary,
+                      block: true,
+                      onPressed: () => Navigator.of(context).pop(),
                     ),
                   ),
-                  SizedBox(
-                    height: 30,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
-                      children: const [
-                        PChip('Same theme', active: true),
-                        SizedBox(width: 6),
-                        PChip('12 min'),
-                        SizedBox(width: 6),
-                        PChip('Adults'),
-                        SizedBox(width: 6),
-                        PChip('Medium energy'),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  for (var i = 0; i < options.length; i++)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
-                      child: InkWell(
-                        onTap: () => setState(() => selected = i),
-                        borderRadius: BorderRadius.circular(14),
-                        child: Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration:
-                              pcardDecoration(
-                                borderColor: i == selected
-                                    ? PColors.flame
-                                    : PColors.border,
-                              ).copyWith(
-                                borderRadius: BorderRadius.circular(14),
-                                boxShadow: i == selected
-                                    ? [
-                                        BoxShadow(
-                                          color: PColors.flameWash.withValues(
-                                            alpha: 0.7,
-                                          ),
-                                          blurRadius: 0,
-                                          spreadRadius: 4,
-                                        ),
-                                      ]
-                                    : PShadows.sm,
-                              ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                width: 30,
-                                height: 30,
-                                decoration: BoxDecoration(
-                                  color: PColors.creamWarm,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Center(
-                                  child: PIcon.game(color: PColors.sage),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      options[i].$1,
-                                      style: PType.serif(
-                                        size: 16,
-                                        weight: FontWeight.w500,
-                                      ),
-                                    ),
-                                    Text(
-                                      '${options[i].$2} · ${options[i].$3}',
-                                      style: PType.sans(
-                                        size: 12,
-                                        color: PColors.mute,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Row(
-                                      children: [
-                                        PIcon.spark(
-                                          size: 11,
-                                          color: PColors.flameDeep,
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Flexible(
-                                          child: Text(
-                                            options[i].$4,
-                                            style: PType.sans(
-                                              size: 11,
-                                              weight: FontWeight.w600,
-                                              color: PColors.flameDeep,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Container(
-                                margin: const EdgeInsets.only(top: 2),
-                                width: 22,
-                                height: 22,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: i == selected
-                                      ? PColors.flame
-                                      : Colors.transparent,
-                                  border: i == selected
-                                      ? null
-                                      : Border.all(
-                                          color: PColors.borderStrong,
-                                          width: 1.5,
-                                        ),
-                                ),
-                                child: i == selected
-                                    ? Center(
-                                        child: PIcon.check(
-                                          size: 14,
-                                          color: PColors.white,
-                                        ),
-                                      )
-                                    : null,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: PBtn(
-                            label: 'Cancel',
-                            kind: PBtnKind.secondary,
-                            block: true,
-                            onPressed: () => context.pop(),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: PBtn(
-                            label: 'Swap',
-                            block: true,
-                            onPressed: () => context.pop(),
-                          ),
-                        ),
-                      ],
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: PBtn(
+                      label: l.swap,
+                      block: true,
+                      onPressed: snap.hasData && options.isNotEmpty
+                          ? () => _commit(options)
+                          : null,
                     ),
                   ),
                 ],
               ),
             ),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -1084,6 +1112,7 @@ class ScreenPlanEditor extends ConsumerWidget {
   const ScreenPlanEditor({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
     final elements = ref.watch(planElementsProvider);
     return PFrame(
       child: Column(
@@ -1110,7 +1139,7 @@ class ScreenPlanEditor extends ConsumerWidget {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        'Saved 2s ago',
+                        l.savedAgo('2s'),
                         style: PType.sans(size: 12, color: PColors.mute),
                       ),
                     ],
@@ -1118,7 +1147,8 @@ class ScreenPlanEditor extends ConsumerWidget {
                 ),
                 PCircleBtn(
                   child: PIcon.share(color: PColors.ink),
-                  onTap: () => context.push('/plans/share'),
+                  onTap: () =>
+                      PSheet.show(context, builder: (_) => const ShareSheet()),
                 ),
                 PCircleBtn(child: PIcon.more(color: PColors.ink)),
               ],
@@ -1139,7 +1169,8 @@ class ScreenPlanEditor extends ConsumerWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Held in his hand —\nperseverance',
+                        ref.watch(currentPlanProvider).draft?.theme ??
+                            l.demoSampleTheme,
                         style: PType.serif(
                           size: 28,
                           weight: FontWeight.w500,
@@ -1164,7 +1195,7 @@ class ScreenPlanEditor extends ConsumerWidget {
                           ),
                           const Spacer(),
                           Text(
-                            '3 collaborators',
+                            l.collaborators(3),
                             style: PType.sans(size: 12, color: PColors.mute),
                           ),
                         ],
@@ -1177,17 +1208,14 @@ class ScreenPlanEditor extends ConsumerWidget {
                   child: Row(
                     children: [
                       PBtnMini(
-                        label: 'Reorder',
+                        label: l.reorder,
                         icon: PIcon.drag(size: 14),
                         onPressed: () => context.push('/plans/editor/reorder'),
                       ),
                       const SizedBox(width: 8),
-                      PBtnMini(label: 'Add', icon: PIcon.plus(size: 12)),
+                      PBtnMini(label: l.add, icon: PIcon.plus(size: 12)),
                       const SizedBox(width: 8),
-                      PBtnMini(
-                        label: 'Ask Pelita',
-                        icon: PIcon.spark(size: 12),
-                      ),
+                      PBtnMini(label: l.askPelita, icon: PIcon.spark(size: 12)),
                     ],
                   ),
                 ),
@@ -1197,13 +1225,17 @@ class ScreenPlanEditor extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('RUN SHEET', style: PType.eyebrow()),
+                      Text(l.runSheet, style: PType.eyebrow()),
                       const SizedBox(height: 10),
                       for (var i = 0; i < elements.length; i++)
-                        _TimelineRow(
-                          element: elements[i],
-                          last: i == elements.length - 1,
-                          onTap: () => context.push('/plans/editor/element'),
+                        PFadeInRise(
+                          key: ValueKey('plan-element-${elements[i].title}'),
+                          delay: PMotion.stagger * i,
+                          child: _TimelineRow(
+                            element: elements[i],
+                            last: i == elements.length - 1,
+                            onTap: () => context.push('/plans/editor/element'),
+                          ),
                         ),
                     ],
                   ),
@@ -1222,7 +1254,7 @@ class ScreenPlanEditor extends ConsumerWidget {
               children: [
                 Expanded(
                   child: PBtn(
-                    label: 'Preview',
+                    label: l.preview,
                     kind: PBtnKind.secondary,
                     block: true,
                     onPressed: () => context.push('/publish/sermon/preview'),
@@ -1231,7 +1263,7 @@ class ScreenPlanEditor extends ConsumerWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: PBtn(
-                    label: 'Finalize',
+                    label: l.finalize,
                     block: true,
                     onPressed: () => context.push('/plans/finalize'),
                   ),
@@ -1348,12 +1380,14 @@ class _TimelineRow extends StatelessWidget {
                           ],
                           if (element.swapped) ...[
                             const SizedBox(width: 6),
-                            Text(
-                              '· Swapped',
-                              style: PType.sans(
-                                size: 10,
-                                weight: FontWeight.w600,
-                                color: PColors.flameDeep,
+                            Builder(
+                              builder: (ctx) => Text(
+                                '· ${AppLocalizations.of(ctx).swappedBadge}',
+                                style: PType.sans(
+                                  size: 10,
+                                  weight: FontWeight.w600,
+                                  color: PColors.flameDeep,
+                                ),
                               ),
                             ),
                           ],
@@ -1418,6 +1452,7 @@ class ScreenElementEditor extends StatelessWidget {
   const ScreenElementEditor({super.key});
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return PFrame(
       child: Column(
         children: [
@@ -1432,7 +1467,7 @@ class ScreenElementEditor extends StatelessWidget {
                 Expanded(
                   child: Center(
                     child: Text(
-                      'Edit element',
+                      l.editElement,
                       style: PType.sans(size: 15, weight: FontWeight.w600),
                     ),
                   ),
@@ -1440,7 +1475,7 @@ class ScreenElementEditor extends StatelessWidget {
                 TextButton(
                   onPressed: () => context.pop(),
                   child: Text(
-                    'Done',
+                    l.done,
                     style: PType.sans(
                       size: 14,
                       weight: FontWeight.w600,
@@ -1453,7 +1488,12 @@ class ScreenElementEditor extends StatelessWidget {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(18, 8, 18, 100),
+              padding: const EdgeInsets.fromLTRB(
+                PSpace.gutter,
+                PSpace.sm,
+                PSpace.gutter,
+                PSpace.tabClear,
+              ),
               children: [
                 Text('ELEMENT 3 · SERMON · 09:16', style: PType.eyebrow()),
                 const SizedBox(height: 4),
@@ -1466,7 +1506,7 @@ class ScreenElementEditor extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 18),
-                Text('SPEAKER NOTES', style: PType.eyebrow()),
+                Text(l.speakerNotes, style: PType.eyebrow()),
                 const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.all(14),
@@ -1502,14 +1542,14 @@ class ScreenElementEditor extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              'AUTO-SAVED · 2S AGO',
+                              l.autoSavedAgo('2S'),
                               style: PType.eyebrow(),
                             ),
                           ),
-                          PBtnMini(label: 'Dictate', icon: PIcon.mic(size: 12)),
+                          PBtnMini(label: l.dictate, icon: PIcon.mic(size: 12)),
                           const SizedBox(width: 6),
                           PBtnMini(
-                            label: 'Tidy with Pelita',
+                            label: l.tidyWithPelita,
                             icon: PIcon.spark(size: 12),
                           ),
                         ],
@@ -1518,7 +1558,7 @@ class ScreenElementEditor extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 22),
-                Text('LINKED SERMON', style: PType.eyebrow()),
+                Text(l.linkedSermon, style: PType.eyebrow()),
                 const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.all(12),
@@ -1555,12 +1595,12 @@ class ScreenElementEditor extends StatelessWidget {
                           ],
                         ),
                       ),
-                      PBtnMini(label: 'Change', icon: PIcon.swap(size: 12)),
+                      PBtnMini(label: l.change, icon: PIcon.swap(size: 12)),
                     ],
                   ),
                 ),
                 const SizedBox(height: 22),
-                Text('LENGTH IN SERVICE', style: PType.eyebrow()),
+                Text(l.lengthInService, style: PType.eyebrow()),
                 const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -1574,7 +1614,7 @@ class ScreenElementEditor extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              'Target: 18 min',
+                              l.target('18 min'),
                               style: PType.sans(size: 13, color: PColors.mute),
                             ),
                           ),
@@ -1632,14 +1672,14 @@ class ScreenElementEditor extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Private notes',
+                              l.privateNotes,
                               style: PType.sans(
                                 size: 14,
                                 weight: FontWeight.w600,
                               ),
                             ),
                             Text(
-                              'Only collaborators on this plan can see these.',
+                              l.privateNotesSub,
                               style: PType.sans(size: 12, color: PColors.mute),
                             ),
                           ],
@@ -1669,26 +1709,39 @@ class _ToggleState extends State<_Toggle> {
   late bool v = widget.value;
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => setState(() => v = !v),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        width: 44,
-        height: 26,
-        decoration: BoxDecoration(
-          color: v ? PColors.flame : PColors.borderStrong,
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: AnimatedAlign(
-          duration: const Duration(milliseconds: 150),
-          alignment: v ? Alignment.centerRight : Alignment.centerLeft,
-          child: Container(
-            margin: const EdgeInsets.all(2),
-            width: 22,
-            height: 22,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              color: PColors.white,
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    final dur = reduce ? Duration.zero : const Duration(milliseconds: 150);
+    return Semantics(
+      toggled: v,
+      enabled: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => setState(() => v = !v),
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: Center(
+            child: AnimatedContainer(
+              duration: dur,
+              width: 44,
+              height: 26,
+              decoration: BoxDecoration(
+                color: v ? PColors.flame : PColors.borderStrong,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: AnimatedAlign(
+                duration: dur,
+                alignment: v ? Alignment.centerRight : Alignment.centerLeft,
+                child: Container(
+                  margin: const EdgeInsets.all(2),
+                  width: 22,
+                  height: 22,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: PColors.white,
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -1706,6 +1759,7 @@ class ScreenReorderMode extends ConsumerStatefulWidget {
 class _ScreenReorderModeState extends ConsumerState<ScreenReorderMode> {
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final elements = ref.watch(planElementsProvider);
     return PFrame(
       child: Column(
@@ -1717,7 +1771,7 @@ class _ScreenReorderModeState extends ConsumerState<ScreenReorderMode> {
                 TextButton(
                   onPressed: () => context.pop(),
                   child: Text(
-                    'Cancel',
+                    l.cancel,
                     style: PType.sans(
                       size: 15,
                       weight: FontWeight.w600,
@@ -1728,7 +1782,7 @@ class _ScreenReorderModeState extends ConsumerState<ScreenReorderMode> {
                 Expanded(
                   child: Center(
                     child: Text(
-                      'Reorder',
+                      l.reorder,
                       style: PType.sans(size: 15, weight: FontWeight.w600),
                     ),
                   ),
@@ -1736,7 +1790,7 @@ class _ScreenReorderModeState extends ConsumerState<ScreenReorderMode> {
                 TextButton(
                   onPressed: () => context.pop(),
                   child: Text(
-                    'Done',
+                    l.done,
                     style: PType.sans(
                       size: 15,
                       weight: FontWeight.w600,
@@ -1750,7 +1804,7 @@ class _ScreenReorderModeState extends ConsumerState<ScreenReorderMode> {
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 4),
             child: Text(
-              'Drag to reorder. Pelita will recompute timings.',
+              l.dragToReorder,
               style: PType.sans(size: 13, color: PColors.mute),
             ),
           ),
@@ -1848,7 +1902,7 @@ class _ScreenReorderModeState extends ConsumerState<ScreenReorderMode> {
                   style: PType.sans(size: 12, color: PColors.ink2, height: 1.5),
                   children: [
                     TextSpan(
-                      text: 'Pelita note: ',
+                      text: l.pelitaNote,
                       style: PType.sans(
                         size: 12,
                         weight: FontWeight.w600,
@@ -1870,304 +1924,263 @@ class _ScreenReorderModeState extends ConsumerState<ScreenReorderMode> {
   }
 }
 
-class ScreenShareDialog extends StatelessWidget {
-  const ScreenShareDialog({super.key});
+class ShareSheet extends StatelessWidget {
+  const ShareSheet({super.key});
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: PColors.night.withValues(alpha: 0.45),
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            const Spacer(),
-            Container(
-              decoration: const BoxDecoration(
-                color: PColors.cream,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    final l = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 6, 24, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l.shareThisPlan,
+                style: PType.serif(size: 22, weight: FontWeight.w500),
               ),
-              padding: const EdgeInsets.only(bottom: 28),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Center(
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(vertical: 10),
-                      width: 40,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        color: PColors.borderStrong,
-                        borderRadius: BorderRadius.circular(3),
-                      ),
+              const SizedBox(height: 4),
+              Text(
+                l.sharePlanSub,
+                style: PType.sans(size: 13, color: PColors.mute),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
+          child: Container(
+            padding: const EdgeInsets.all(10),
+            decoration: pcardDecoration().copyWith(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: PColors.creamWarm,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const PAvatar(name: 'Maya Chen', size: 18),
+                      const SizedBox(width: 6),
+                      Text('maya@grace.id', style: PType.sans(size: 12)),
+                      const SizedBox(width: 4),
+                      PIcon.close(size: 12, color: PColors.mute),
+                    ],
+                  ),
+                ),
+                Text(
+                  l.addByEmail,
+                  style: PType.sans(size: 14, color: PColors.mute),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
+          child: Container(
+            decoration: pcardDecoration().copyWith(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              children: [
+                for (final (i, t, s, on) in [
+                  (0, l.editor, l.editorDesc, true),
+                  (1, l.viewer, l.viewerDesc, false),
+                ])
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      border: i == 0
+                          ? const Border(
+                              bottom: BorderSide(color: PColors.border),
+                            )
+                          : null,
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 6, 24, 8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Share this plan',
-                          style: PType.serif(size: 22, weight: FontWeight.w500),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Invite collaborators or copy a read-only link.',
-                          style: PType.sans(size: 13, color: PColors.mute),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
-                    child: Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: pcardDecoration().copyWith(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: PColors.creamWarm,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const PAvatar(name: 'Maya Chen', size: 18),
-                                const SizedBox(width: 6),
-                                Text(
-                                  'maya@grace.id',
-                                  style: PType.sans(size: 12),
-                                ),
-                                const SizedBox(width: 4),
-                                PIcon.close(size: 12, color: PColors.mute),
-                              ],
-                            ),
-                          ),
-                          Text(
-                            'Add by email…',
-                            style: PType.sans(size: 14, color: PColors.mute),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
-                    child: Container(
-                      decoration: pcardDecoration().copyWith(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        children: [
-                          for (final (i, t, s, on) in const [
-                            (0, 'Editor', 'Can edit anything', true),
-                            (1, 'Viewer', 'Read-only', false),
-                          ])
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                border: i == 0
-                                    ? const Border(
-                                        bottom: BorderSide(
-                                          color: PColors.border,
-                                        ),
-                                      )
-                                    : null,
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 20,
-                                    height: 20,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: on
-                                          ? PColors.flame
-                                          : Colors.transparent,
-                                      border: Border.all(
-                                        color: on
-                                            ? PColors.flame
-                                            : PColors.borderStrong,
-                                        width: 1.5,
-                                      ),
-                                    ),
-                                    child: on
-                                        ? Center(
-                                            child: Container(
-                                              width: 8,
-                                              height: 8,
-                                              decoration: const BoxDecoration(
-                                                shape: BoxShape.circle,
-                                                color: PColors.white,
-                                              ),
-                                            ),
-                                          )
-                                        : null,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          t,
-                                          style: PType.sans(
-                                            size: 14,
-                                            weight: FontWeight.w600,
-                                          ),
-                                        ),
-                                        Text(
-                                          s,
-                                          style: PType.sans(
-                                            size: 12,
-                                            color: PColors.mute,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 20, 18, 0),
-                    child: Text('ALREADY ON THIS PLAN', style: PType.eyebrow()),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
-                    child: Container(
-                      decoration: pcardDecoration().copyWith(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        children: [
-                          for (final (i, n, e, r, t) in const [
-                            (
-                              0,
-                              'Eli (you)',
-                              'eli@pelita.app',
-                              'Owner',
-                              PAvatarTone.flame,
-                            ),
-                            (
-                              1,
-                              'Bryan Ng',
-                              'bryan@grace.id',
-                              'Editor',
-                              PAvatarTone.night,
-                            ),
-                            (
-                              2,
-                              'Ruth Halim',
-                              'ruth@grace.id',
-                              'Editor',
-                              PAvatarTone.sage,
-                            ),
-                          ])
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                border: i < 2
-                                    ? const Border(
-                                        bottom: BorderSide(
-                                          color: PColors.border,
-                                        ),
-                                      )
-                                    : null,
-                              ),
-                              child: Row(
-                                children: [
-                                  PAvatar(name: n, size: 28, tone: t),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          n,
-                                          style: PType.sans(
-                                            size: 13,
-                                            weight: FontWeight.w600,
-                                          ),
-                                        ),
-                                        Text(
-                                          e,
-                                          style: PType.sans(
-                                            size: 11,
-                                            color: PColors.mute,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  Text(r.toUpperCase(), style: PType.eyebrow()),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
                     child: Row(
                       children: [
-                        Expanded(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 12,
-                            ),
-                            decoration: BoxDecoration(
-                              color: PColors.creamWarm,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              'pelita.app/p/h7q9-mxre',
-                              style: PType.mono(size: 12, color: PColors.mute),
+                        Container(
+                          width: 20,
+                          height: 20,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: on ? PColors.flame : Colors.transparent,
+                            border: Border.all(
+                              color: on ? PColors.flame : PColors.borderStrong,
+                              width: 1.5,
                             ),
                           ),
+                          child: on
+                              ? Center(
+                                  child: Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: PColors.white,
+                                    ),
+                                  ),
+                                )
+                              : null,
                         ),
-                        const SizedBox(width: 8),
-                        PBtn(
-                          label: 'Copy',
-                          kind: PBtnKind.secondary,
-                          icon: PIcon.link(size: 14),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                t,
+                                style: PType.sans(
+                                  size: 14,
+                                  weight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                s,
+                                style: PType.sans(
+                                  size: 12,
+                                  color: PColors.mute,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
-                    child: PBtn(
-                      label: 'Send invite',
-                      block: true,
-                      onPressed: () => context.pop(),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 20, 18, 0),
+          child: Text(l.alreadyOnPlan, style: PType.eyebrow()),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
+          child: Container(
+            decoration: pcardDecoration().copyWith(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              children: [
+                for (final (i, n, e, r, t) in const [
+                  (
+                    0,
+                    'Eli (you)',
+                    'eli@pelita.app',
+                    'Owner',
+                    PAvatarTone.flame,
+                  ),
+                  (
+                    1,
+                    'Bryan Ng',
+                    'bryan@grace.id',
+                    'Editor',
+                    PAvatarTone.night,
+                  ),
+                  (
+                    2,
+                    'Ruth Halim',
+                    'ruth@grace.id',
+                    'Editor',
+                    PAvatarTone.sage,
+                  ),
+                ])
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      border: i < 2
+                          ? const Border(
+                              bottom: BorderSide(color: PColors.border),
+                            )
+                          : null,
+                    ),
+                    child: Row(
+                      children: [
+                        PAvatar(name: n, size: 28, tone: t),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                n,
+                                style: PType.sans(
+                                  size: 13,
+                                  weight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                e,
+                                style: PType.sans(
+                                  size: 11,
+                                  color: PColors.mute,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Text(r.toUpperCase(), style: PType.eyebrow()),
+                      ],
                     ),
                   ),
-                ],
-              ),
+              ],
             ),
-          ],
+          ),
         ),
-      ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
+          child: Row(
+            children: [
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: PColors.creamWarm,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    'pelita.app/p/h7q9-mxre',
+                    style: PType.mono(size: 12, color: PColors.mute),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              PBtn(
+                label: l.copy,
+                kind: PBtnKind.secondary,
+                icon: PIcon.link(size: 14),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
+          child: PBtn(
+            label: l.sendInvite,
+            block: true,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -2176,13 +2189,19 @@ class ScreenFinalize extends StatelessWidget {
   const ScreenFinalize({super.key});
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return PFrame(
       child: Column(
         children: [
-          PNav(title: 'Finalize plan', eyebrow: 'Last check before Sunday'),
+          PNav(title: l.finalizePlan, eyebrow: l.lastCheck),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(18, 4, 18, 100),
+              padding: const EdgeInsets.fromLTRB(
+                PSpace.gutter,
+                PSpace.xs,
+                PSpace.gutter,
+                PSpace.tabClear,
+              ),
               children: [
                 Container(
                   padding: const EdgeInsets.all(14),
@@ -2208,14 +2227,14 @@ class ScreenFinalize extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Ready to finalize',
+                              l.readyToFinalize,
                               style: PType.sans(
                                 size: 14,
                                 weight: FontWeight.w600,
                               ),
                             ),
                             Text(
-                              '4 elements · 28 min · all assigned',
+                              l.readyToFinalizeSub(4, '28 min'),
                               style: PType.sans(size: 12, color: PColors.mute),
                             ),
                           ],
@@ -2225,7 +2244,7 @@ class ScreenFinalize extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text('WHAT THIS WILL DO', style: PType.eyebrow()),
+                Text(l.whatThisWillDo, style: PType.eyebrow()),
                 const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.all(14),
@@ -2273,8 +2292,8 @@ class ScreenFinalize extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 PAIPanel(
-                  title: "Pelita's last look",
-                  sub: 'Two small things to consider.',
+                  title: l.pelitasLastLook,
+                  sub: l.twoSmallThings,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -2319,15 +2338,13 @@ class ScreenFinalize extends StatelessWidget {
                                   style: PType.sans(size: 13),
                                   children: [
                                     TextSpan(
-                                      text: 'Insert 30s silence',
+                                      text: l.insert30sSilence,
                                       style: PType.sans(
                                         size: 13,
                                         weight: FontWeight.w600,
                                       ),
                                     ),
-                                    const TextSpan(
-                                      text: ' · before closing prayer',
-                                    ),
+                                    TextSpan(text: l.beforeClosingPrayer),
                                   ],
                                 ),
                               ),
@@ -2356,7 +2373,7 @@ class ScreenFinalize extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Remind collaborators',
+                              l.remindCollaborators,
                               style: PType.sans(
                                 size: 13,
                                 weight: FontWeight.w600,
@@ -2386,7 +2403,7 @@ class ScreenFinalize extends StatelessWidget {
               children: [
                 Expanded(
                   child: PBtn(
-                    label: 'Keep editing',
+                    label: l.keepEditing,
                     kind: PBtnKind.secondary,
                     block: true,
                     onPressed: () => context.pop(),
@@ -2395,9 +2412,12 @@ class ScreenFinalize extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: PBtn(
-                    label: 'Finalize',
+                    label: l.finalize,
                     block: true,
-                    onPressed: () => context.push('/plans/live'),
+                    onPressed: () => PSheet.show(
+                      context,
+                      builder: (_) => const FinalizeClaimDialog(),
+                    ),
                   ),
                 ),
               ],
@@ -2417,11 +2437,15 @@ class ScreenLiveMode extends ConsumerStatefulWidget {
 
 class _ScreenLiveModeState extends ConsumerState<ScreenLiveMode> {
   Timer? _t;
-  Duration elapsed = const Duration(minutes: 4, seconds: 38);
+  Duration elapsed = Duration.zero;
   bool paused = false;
+  int idx = 0;
+  late final PageController _pc;
+
   @override
   void initState() {
     super.initState();
+    _pc = PageController();
     _t = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!paused && mounted) {
         setState(() => elapsed = elapsed + const Duration(seconds: 1));
@@ -2432,6 +2456,7 @@ class _ScreenLiveModeState extends ConsumerState<ScreenLiveMode> {
   @override
   void dispose() {
     _t?.cancel();
+    _pc.dispose();
     super.dispose();
   }
 
@@ -2441,10 +2466,111 @@ class _ScreenLiveModeState extends ConsumerState<ScreenLiveMode> {
     return '$m:$s';
   }
 
+  Duration _parseDur(String dur) {
+    final n = int.tryParse(dur.split(' ').first) ?? 0;
+    return Duration(minutes: n);
+  }
+
+  String _typeLabel(AppLocalizations l, String type) {
+    switch (type) {
+      case 'song':
+        return l.song;
+      case 'game':
+        return l.game;
+      case 'sermon':
+        return l.sermon;
+      case 'prayer':
+        return l.prayer;
+      default:
+        return type;
+    }
+  }
+
+  String _cue(AppLocalizations l, String type) {
+    switch (type) {
+      case 'song':
+        return l.liveCueSong;
+      case 'game':
+        return l.liveCueGame;
+      case 'sermon':
+        return l.liveCueSermon;
+      case 'prayer':
+        return l.liveCuePrayer;
+      default:
+        return '';
+    }
+  }
+
+  void _go(int next, {bool animate = true}) {
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    setState(() {
+      idx = next;
+      elapsed = Duration.zero;
+      paused = false;
+    });
+    if (animate && !reduceMotion) {
+      _pc.animateToPage(
+        next,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    } else {
+      _pc.jumpToPage(next);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    const total = Duration(minutes: 12);
-    final ratio = elapsed.inSeconds / total.inSeconds;
+    final l = AppLocalizations.of(context);
+    final elements = ref.watch(planElementsProvider);
+
+    if (elements.isEmpty) {
+      return PFrame(
+        dark: true,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l.liveNoPlan,
+                  style: PType.serif(
+                    size: 26,
+                    color: PColors.flame,
+                    weight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l.liveNoPlanSub,
+                  textAlign: TextAlign.center,
+                  style: PType.sans(
+                    size: 14,
+                    color: PColors.white.withValues(alpha: 0.82),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                PBtn(
+                  label: l.liveBackToPlans,
+                  onPressed: () => context.go('/plans'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final safeIdx = idx.clamp(0, elements.length - 1);
+    final current = elements[safeIdx];
+    final total = _parseDur(current.dur);
+    final ratio = total.inSeconds == 0
+        ? 0.0
+        : elapsed.inSeconds / total.inSeconds;
+    final hasNext = safeIdx < elements.length - 1;
+    final next = hasNext ? elements[safeIdx + 1] : null;
+
     return PFrame(
       dark: true,
       child: Column(
@@ -2470,7 +2596,7 @@ class _ScreenLiveModeState extends ConsumerState<ScreenLiveMode> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'LIVE · ELEMENT 2 OF 4',
+                  l.live(safeIdx + 1, elements.length),
                   style: PType.eyebrow(color: PColors.flameSoft),
                 ),
                 const Spacer(),
@@ -2487,9 +2613,9 @@ class _ScreenLiveModeState extends ConsumerState<ScreenLiveMode> {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: InkWell(
-                    onTap: () => Navigator.of(context).maybePop(),
+                    onTap: () => context.go('/plans'),
                     child: Text(
-                      'Exit',
+                      l.exit,
                       style: PType.sans(
                         size: 12,
                         weight: FontWeight.w600,
@@ -2502,165 +2628,156 @@ class _ScreenLiveModeState extends ConsumerState<ScreenLiveMode> {
             ),
           ),
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 14, 24, 110),
-              children: [
-                Text(
-                  '09:04 · GAME · 12 MINUTES',
-                  style: PType.eyebrow(color: PColors.flameSoft),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Whispers across the room',
-                  style: PType.serif(
-                    size: 30,
-                    weight: FontWeight.w500,
-                    height: 1.1,
-                    color: PColors.flame,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Ruth Halim · Medium energy · Paper + pen',
-                  style: PType.sans(
-                    size: 14,
-                    color: PColors.white.withValues(alpha: 0.85),
-                  ),
-                ),
-                const SizedBox(height: 22),
-                Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: PColors.white.withValues(alpha: 0.08),
-                    border: Border.all(
-                      color: PColors.white.withValues(alpha: 0.18),
+            child: PageView.builder(
+              controller: _pc,
+              itemCount: elements.length,
+              onPageChanged: (i) {
+                if (i != idx) {
+                  setState(() {
+                    idx = i;
+                    elapsed = Duration.zero;
+                    paused = false;
+                  });
+                }
+              },
+              itemBuilder: (_, i) {
+                final e = elements[i];
+                final type = _typeLabel(l, e.type).toUpperCase();
+                return ListView(
+                  padding: const EdgeInsets.fromLTRB(24, 14, 24, 110),
+                  children: [
+                    Text(
+                      '${e.time} · $type · ${e.dur}',
+                      style: PType.eyebrow(color: PColors.flameSoft),
                     ),
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        'TIME IN ELEMENT',
-                        style: PType.eyebrow(
-                          color: PColors.white.withValues(alpha: 0.72),
-                        ),
+                    const SizedBox(height: 6),
+                    Text(
+                      e.title,
+                      style: PType.serif(
+                        size: 30,
+                        weight: FontWeight.w500,
+                        height: 1.1,
+                        color: PColors.flame,
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _fmt(elapsed),
-                        style: PType.serif(
-                          size: 56,
-                          weight: FontWeight.w400,
-                          color: PColors.flame,
-                        ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      e.sub,
+                      style: PType.sans(
+                        size: 14,
+                        color: PColors.cream.withValues(alpha: 0.92),
                       ),
-                      const SizedBox(height: 10),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(2),
-                        child: LinearProgressIndicator(
-                          minHeight: 4,
-                          value: ratio.clamp(0.0, 1.0),
-                          backgroundColor: PColors.white.withValues(
-                            alpha: 0.14,
+                    ),
+                    const SizedBox(height: 22),
+                    if (i == safeIdx)
+                      Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          color: PColors.white.withValues(alpha: 0.08),
+                          border: Border.all(
+                            color: PColors.white.withValues(alpha: 0.22),
                           ),
-                          valueColor: const AlwaysStoppedAnimation(
-                            PColors.flame,
-                          ),
+                          borderRadius: BorderRadius.circular(18),
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          Text(
-                            '${_fmt(elapsed)} / 12:00',
-                            style: PType.sans(
-                              size: 11,
-                              color: PColors.white.withValues(alpha: 0.7),
+                        child: Column(
+                          children: [
+                            Text(
+                              l.timeInElement,
+                              style: PType.eyebrow(
+                                color: PColors.cream.withValues(alpha: 0.80),
+                              ),
                             ),
-                          ),
-                          const Spacer(),
-                          Text(
-                            '+0:42 buffer',
-                            style: PType.sans(
-                              size: 11,
-                              color: PColors.white.withValues(alpha: 0.7),
+                            const SizedBox(height: 2),
+                            Text(
+                              _fmt(elapsed),
+                              style: PType.serif(
+                                size: 56,
+                                weight: FontWeight.w400,
+                                color: PColors.flame,
+                              ),
                             ),
+                            const SizedBox(height: 10),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(2),
+                              child: LinearProgressIndicator(
+                                minHeight: 4,
+                                value: ratio.clamp(0.0, 1.0),
+                                backgroundColor: PColors.white.withValues(
+                                  alpha: 0.16,
+                                ),
+                                valueColor: const AlwaysStoppedAnimation(
+                                  PColors.flame,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              '${_fmt(elapsed)} / ${_fmt(total)}',
+                              style: PType.sans(
+                                size: 11,
+                                color: PColors.cream.withValues(alpha: 0.78),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: 20),
+                    Text(
+                      l.cues,
+                      style: PType.eyebrow(
+                        color: PColors.cream.withValues(alpha: 0.80),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      _cue(l, e.type),
+                      style: PType.serif(
+                        size: 17,
+                        height: 1.55,
+                        color: PColors.cream,
+                      ),
+                    ),
+                    if (next != null && i == safeIdx) ...[
+                      const SizedBox(height: 20),
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: PColors.flame.withValues(alpha: 0.12),
+                          border: Border.all(
+                            color: PColors.flame.withValues(alpha: 0.38),
                           ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  'CUES',
-                  style: PType.eyebrow(
-                    color: PColors.white.withValues(alpha: 0.72),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                RichText(
-                  text: TextSpan(
-                    style: PType.serif(
-                      size: 17,
-                      height: 1.55,
-                      color: PColors.white,
-                    ),
-                    children: [
-                      const TextSpan(
-                        text:
-                            "You've handed out slips. They wrote a worry. Now: ",
-                      ),
-                      TextSpan(
-                        text:
-                            'pair them off — read each other\'s slip aloud, mountain or molehill?',
-                        style: PType.serif(
-                          size: 17,
-                          height: 1.55,
-                          color: PColors.flameSoft,
-                          fontStyle: FontStyle.italic,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l.liveNextAt(next.time),
+                              style: PType.eyebrow(color: PColors.flameSoft),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${_typeLabel(l, next.type)} · ${next.title}',
+                              style: PType.sans(
+                                size: 14,
+                                weight: FontWeight.w600,
+                                color: PColors.cream,
+                              ),
+                            ),
+                            Text(
+                              l.liveTypeDur(next.sub, next.dur),
+                              style: PType.sans(
+                                size: 12,
+                                color: PColors.cream.withValues(alpha: 0.85),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: PColors.flame.withValues(alpha: 0.12),
-                    border: Border.all(
-                      color: PColors.flame.withValues(alpha: 0.38),
-                    ),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'NEXT AT 09:16',
-                        style: PType.eyebrow(color: PColors.flameSoft),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Sermon · Held in his hand',
-                        style: PType.sans(
-                          size: 14,
-                          weight: FontWeight.w600,
-                          color: PColors.white,
-                        ),
-                      ),
-                      Text(
-                        'Pdt. Surya · 18 min',
-                        style: PType.sans(
-                          size: 12,
-                          color: PColors.white.withValues(alpha: 0.82),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                  ],
+                );
+              },
             ),
           ),
           Container(
@@ -2668,8 +2785,14 @@ class _ScreenLiveModeState extends ConsumerState<ScreenLiveMode> {
             color: PColors.liveBg.withValues(alpha: 0.95),
             child: Row(
               children: [
+                if (safeIdx > 0) ...[
+                  _LiveSecondaryBtn(
+                    icon: PIcon.chev(color: PColors.white, size: 14),
+                    onTap: () => _go(safeIdx - 1),
+                  ),
+                  const SizedBox(width: 8),
+                ],
                 Expanded(
-                  flex: 1,
                   child: InkWell(
                     onTap: () => setState(() => paused = !paused),
                     borderRadius: BorderRadius.circular(14),
@@ -2684,7 +2807,7 @@ class _ScreenLiveModeState extends ConsumerState<ScreenLiveMode> {
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Text(
-                        paused ? 'Resume' : 'Pause',
+                        paused ? l.liveResume : l.livePause,
                         style: PType.sans(
                           size: 14,
                           weight: FontWeight.w600,
@@ -2697,27 +2820,35 @@ class _ScreenLiveModeState extends ConsumerState<ScreenLiveMode> {
                 const SizedBox(width: 10),
                 Expanded(
                   flex: 2,
-                  child: Container(
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: PColors.flame,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    alignment: Alignment.center,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          'Next: Sermon',
-                          style: PType.sans(
-                            size: 14,
-                            weight: FontWeight.w600,
-                            color: PColors.white,
+                  child: InkWell(
+                    onTap: hasNext
+                        ? () => _go(safeIdx + 1)
+                        : () => context.go('/plans'),
+                    borderRadius: BorderRadius.circular(14),
+                    child: Container(
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: PColors.flame,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      alignment: Alignment.center,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            hasNext
+                                ? l.liveNext(_typeLabel(l, next!.type))
+                                : l.liveEndOfPlan,
+                            style: PType.sans(
+                              size: 14,
+                              weight: FontWeight.w600,
+                              color: PColors.white,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        PIcon.chev(color: PColors.white, size: 14),
-                      ],
+                          const SizedBox(width: 8),
+                          PIcon.chev(color: PColors.white, size: 14),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -2725,6 +2856,30 @@ class _ScreenLiveModeState extends ConsumerState<ScreenLiveMode> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _LiveSecondaryBtn extends StatelessWidget {
+  final Widget icon;
+  final VoidCallback onTap;
+  const _LiveSecondaryBtn({required this.icon, required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        width: 52,
+        height: 52,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: PColors.white.withValues(alpha: 0.06),
+          border: Border.all(color: PColors.white.withValues(alpha: 0.28)),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Transform.rotate(angle: 3.14159, child: icon),
       ),
     );
   }

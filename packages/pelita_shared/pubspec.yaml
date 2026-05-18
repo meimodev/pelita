@@ -17,6 +17,7 @@ dependencies:
   intl: any
   google_fonts: ^6.2.1
   flutter_riverpod: ^2.6.1
+  logger: ^2.4.0
 
 dev_dependencies:
   flutter_test:

@@ -49,16 +49,17 @@ class PNav extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            height: 36,
+            height: 44,
             child: Row(
               children: [
                 if (back)
                   _CircleBtn(
                     onTap: onBack ?? () => Navigator.of(context).maybePop(),
+                    semanticLabel: AppLocalizations.of(context).a11yBack,
                     child: PIcon.back(color: PColors.ink),
                   )
                 else
-                  const SizedBox(width: 36),
+                  const SizedBox(width: 44),
                 Expanded(
                   child: Center(
                     child: !large
@@ -78,7 +79,7 @@ class PNav extends StatelessWidget {
             ),
           ),
           if (large) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             if (eyebrow != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
@@ -99,20 +100,77 @@ class PNav extends StatelessWidget {
   }
 }
 
+// Minimal detail-screen top bar: back chevron + optional trailing actions.
+// Replaces the `Padding(8,8,8,0) > Row > PCircleBtn` mini-header copied across
+// sermon/game/song/author/editor screens.
+class PDetailBar extends StatelessWidget {
+  final VoidCallback? onBack;
+  final List<Widget> trailing;
+  final Widget? center;
+  const PDetailBar({
+    super.key,
+    this.onBack,
+    this.trailing = const [],
+    this.center,
+  });
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(PSpace.sm, PSpace.sm, PSpace.sm, 0),
+      child: Row(
+        children: [
+          PCircleBtn(
+            onTap: onBack ?? () => Navigator.of(context).maybePop(),
+            semanticLabel: AppLocalizations.of(context).a11yBack,
+            child: PIcon.back(color: PColors.ink),
+          ),
+          if (center != null)
+            Expanded(child: Center(child: center!))
+          else
+            const Spacer(),
+          ...trailing,
+        ],
+      ),
+    );
+  }
+}
+
 class _CircleBtn extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget child;
   final Color? bg;
-  const _CircleBtn({this.onTap, required this.child, this.bg});
+  final String? semanticLabel;
+  const _CircleBtn({
+    this.onTap,
+    required this.child,
+    this.bg,
+    this.semanticLabel,
+  });
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: bg ?? Colors.transparent,
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: SizedBox(width: 36, height: 36, child: Center(child: child)),
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: semanticLabel,
+      excludeSemantics: semanticLabel != null,
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: Center(
+          child: Material(
+            color: bg ?? Colors.transparent,
+            shape: const CircleBorder(),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onTap,
+              child: SizedBox(
+                width: 36,
+                height: 36,
+                child: Center(child: child),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -122,24 +180,41 @@ class PCircleBtn extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget child;
   final Color? bg;
-  const PCircleBtn({super.key, this.onTap, required this.child, this.bg});
+  final String? semanticLabel;
+  const PCircleBtn({
+    super.key,
+    this.onTap,
+    required this.child,
+    this.bg,
+    this.semanticLabel,
+  });
   @override
-  Widget build(BuildContext context) =>
-      _CircleBtn(onTap: onTap, bg: bg, child: child);
+  Widget build(BuildContext context) => _CircleBtn(
+    onTap: onTap,
+    bg: bg,
+    semanticLabel: semanticLabel,
+    child: child,
+  );
 }
 
 // ─── Bottom tab bar ─────────────────────────────────────────────────────────
 class PTabBar extends StatelessWidget {
   final String active;
   final ValueChanged<String>? onTab;
-  const PTabBar({super.key, this.active = 'home', this.onTab});
+  final bool showPublish;
+  const PTabBar({
+    super.key,
+    this.active = 'home',
+    this.onTab,
+    this.showPublish = true,
+  });
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final tabs = [
       ('home', l.tabHome, PIcon.home),
       ('plans', l.tabPlans, PIcon.plans),
-      ('publish', l.tabPublish, PIcon.publish),
+      if (showPublish) ('publish', l.tabPublish, PIcon.publish),
       ('account', l.tabAccount, PIcon.account),
     ];
     return Container(
@@ -159,22 +234,28 @@ class PTabBar extends StatelessWidget {
           final isActive = active == t.$1;
           final color = isActive ? PColors.flameDeep : PColors.mute;
           return Expanded(
-            child: InkWell(
-              onTap: () => onTab?.call(t.$1),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  t.$3(size: 22, color: color),
-                  const SizedBox(height: 3),
-                  Text(
-                    t.$2,
-                    style: PType.sans(
-                      size: 10,
-                      weight: FontWeight.w600,
-                      color: color,
+            child: Semantics(
+              button: true,
+              selected: isActive,
+              label: t.$2,
+              excludeSemantics: true,
+              child: InkWell(
+                onTap: () => onTab?.call(t.$1),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    t.$3(size: 22, color: color),
+                    const SizedBox(height: 3),
+                    Text(
+                      t.$2,
+                      style: PType.sans(
+                        size: 10,
+                        weight: FontWeight.w600,
+                        color: color,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           );
@@ -446,34 +527,44 @@ class PChip extends StatelessWidget {
     final fg = active ? PColors.cream : (color ?? PColors.ink2);
     final bg = active ? PColors.night : PColors.white;
     final borderC = active ? PColors.night : PColors.border;
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(PRadii.pill),
-        child: Container(
-          height: 30,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: bg,
-            border: Border.all(color: borderC, width: 1.5),
-            borderRadius: BorderRadius.circular(PRadii.pill),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                IconTheme(
-                  data: IconThemeData(color: fg, size: 12),
-                  child: icon!,
+    return Semantics(
+      button: true,
+      selected: active,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(PRadii.pill),
+          child: Container(
+            height: 30,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: bg,
+              border: Border.all(color: borderC, width: 1.5),
+              borderRadius: BorderRadius.circular(PRadii.pill),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  IconTheme(
+                    data: IconThemeData(color: fg, size: 12),
+                    child: icon!,
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                Text(
+                  label,
+                  style: PType.sans(
+                    size: 13,
+                    weight: FontWeight.w500,
+                    color: fg,
+                  ),
                 ),
-                const SizedBox(width: 6),
               ],
-              Text(
-                label,
-                style: PType.sans(size: 13, weight: FontWeight.w500, color: fg),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -616,9 +707,11 @@ class PAIPanel extends StatelessWidget {
 }
 
 // ─── AI thinking (3 pulse dots) ─────────────────────────────────────────────
+// Label is required to keep this widget locale-agnostic; callers pass the
+// AppLocalizations string (e.g. `l.aiComposingService`).
 class PAIThinking extends StatefulWidget {
   final String label;
-  const PAIThinking({super.key, this.label = 'Composing your service…'});
+  const PAIThinking({super.key, required this.label});
   @override
   State<PAIThinking> createState() => _PAIThinkingState();
 }
@@ -626,13 +719,29 @@ class PAIThinking extends StatefulWidget {
 class _PAIThinkingState extends State<PAIThinking>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c;
+  bool _reduced = false;
+
   @override
   void initState() {
     super.initState();
     _c = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    if (reduce == _reduced) return;
+    _reduced = reduce;
+    if (reduce) {
+      _c.stop();
+      _c.value = 0.5;
+    } else {
+      _c.repeat();
+    }
   }
 
   @override
@@ -643,41 +752,47 @@ class _PAIThinkingState extends State<PAIThinking>
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (_, _) {
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
+    return Semantics(
+      liveRegion: true,
+      label: widget.label,
+      child: ExcludeSemantics(
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (_, _) {
+            return Row(
               mainAxisSize: MainAxisSize.min,
-              children: List.generate(3, (i) {
-                final phase = (_c.value - i * 0.12) % 1.0;
-                final t = (phase < 0.5 ? phase * 2 : (1 - phase) * 2);
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: Opacity(
-                    opacity: 0.35 + 0.65 * t,
-                    child: Container(
-                      width: 6,
-                      height: 6,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: PColors.flame,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: List.generate(3, (i) {
+                    final phase = (_c.value - i * 0.12) % 1.0;
+                    final t = (phase < 0.5 ? phase * 2 : (1 - phase) * 2);
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      child: Opacity(
+                        opacity: _reduced ? 0.7 : 0.35 + 0.65 * t,
+                        child: Container(
+                          width: 6,
+                          height: 6,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: PColors.flame,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                );
-              }),
-            ),
-            const SizedBox(width: 10),
-            Text(
-              widget.label,
-              style: PType.sans(size: 13, color: PColors.mute),
-            ),
-          ],
-        );
-      },
+                    );
+                  }),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  widget.label,
+                  style: PType.sans(size: 13, color: PColors.mute),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 }
@@ -766,7 +881,7 @@ class PRow extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    final inkwell = InkWell(
       onTap: onTap,
       child: Container(
         padding: dense
@@ -809,6 +924,126 @@ class PRow extends StatelessWidget {
         ),
       ),
     );
+    if (onTap == null) return inkwell;
+    return Semantics(button: true, child: inkwell);
+  }
+}
+
+// ─── List row (icon tile + title + sub + trailing) ──────────────────────────
+// Replaces the repeated "36×36 tile + serif title + mute sub + chev" idiom
+// scattered across publish drafts, plans rows, home browse cards, add-to-plan
+// sheet rows, type picker rows, and sermon-start option rows.
+class PListRow extends StatelessWidget {
+  final Widget? leading;
+  final String title;
+  final String? sub;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final bool ai;
+  final bool serifTitle;
+  final bool subEyebrow;
+  final Color? borderColor;
+  final Color? bgColor;
+  final EdgeInsetsGeometry padding;
+  const PListRow({
+    super.key,
+    this.leading,
+    required this.title,
+    this.sub,
+    this.trailing,
+    this.onTap,
+    this.ai = false,
+    this.serifTitle = true,
+    this.subEyebrow = false,
+    this.borderColor,
+    this.bgColor,
+    this.padding = const EdgeInsets.all(PSpace.lg - 2),
+  });
+  @override
+  Widget build(BuildContext context) {
+    final card = Container(
+      padding: padding,
+      decoration: pcardDecoration(
+        bg: bgColor,
+        borderColor: borderColor,
+      ).copyWith(borderRadius: BorderRadius.circular(PRadii.md + 2)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (leading != null) ...[leading!, const SizedBox(width: PSpace.md)],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        title,
+                        style: serifTitle
+                            ? PType.serif(size: 17, weight: FontWeight.w500)
+                            : PType.sans(size: 15, weight: FontWeight.w600),
+                      ),
+                    ),
+                    if (ai) ...[
+                      const SizedBox(width: PSpace.sm - 2),
+                      const PTag.ai(),
+                    ],
+                  ],
+                ),
+                if (sub != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      sub!,
+                      style: subEyebrow
+                          ? PType.eyebrow()
+                          : PType.sans(size: 12, color: PColors.mute),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (trailing != null) ...[
+            const SizedBox(width: PSpace.sm),
+            trailing!,
+          ],
+        ],
+      ),
+    );
+    if (onTap == null) return card;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(PRadii.md + 2),
+      child: card,
+    );
+  }
+}
+
+// Square icon tile used inside PListRow.leading. Cream-warm by default.
+class PIconTile extends StatelessWidget {
+  final Widget child;
+  final double size;
+  final Color? bg;
+  final double radius;
+  const PIconTile({
+    super.key,
+    required this.child,
+    this.size = 36,
+    this.bg,
+    this.radius = PRadii.sm + 2,
+  });
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: bg ?? PColors.creamWarm,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+      child: Center(child: child),
+    );
   }
 }
 
@@ -837,6 +1072,99 @@ class POrnament extends StatelessWidget {
         const SizedBox(width: 8),
         Container(width: 18, height: 1, color: PColors.borderStrong),
       ],
+    );
+  }
+}
+
+// ─── Modal sheet + dialog presentation ──────────────────────────────────────
+class PSheet {
+  PSheet._();
+
+  static Future<T?> show<T>(
+    BuildContext context, {
+    required WidgetBuilder builder,
+    bool draggableScrollable = false,
+    List<double> snapSizes = const [0.5, 0.9],
+    double initialSize = 0.5,
+  }) {
+    return showModalBottomSheet<T>(
+      context: context,
+      isScrollControlled: true,
+      isDismissible: true,
+      enableDrag: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: PColors.night.withValues(alpha: 0.45),
+      builder: (ctx) {
+        if (draggableScrollable) {
+          return DraggableScrollableSheet(
+            initialChildSize: initialSize,
+            minChildSize: snapSizes.first,
+            maxChildSize: snapSizes.last,
+            snap: true,
+            snapSizes: snapSizes,
+            expand: false,
+            builder: (_, scrollController) => _PSheetShell(
+              child: SingleChildScrollView(
+                controller: scrollController,
+                child: builder(ctx),
+              ),
+            ),
+          );
+        }
+        return _PSheetShell(child: builder(ctx));
+      },
+    );
+  }
+
+  static Future<T?> showCenter<T>(
+    BuildContext context, {
+    required WidgetBuilder builder,
+  }) {
+    return showDialog<T>(
+      context: context,
+      barrierDismissible: true,
+      barrierColor: PColors.night.withValues(alpha: 0.55),
+      builder: (ctx) => Dialog(
+        insetPadding: const EdgeInsets.all(20),
+        backgroundColor: PColors.cream,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        child: builder(ctx),
+      ),
+    );
+  }
+}
+
+class _PSheetShell extends StatelessWidget {
+  final Widget child;
+  const _PSheetShell({required this.child});
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: PColors.cream,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      padding: const EdgeInsets.only(bottom: 28),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Container(
+              margin: const EdgeInsets.symmetric(vertical: 10),
+              width: 40,
+              height: 5,
+              decoration: BoxDecoration(
+                color: PColors.borderStrong,
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+          ),
+          Flexible(child: child),
+        ],
+      ),
     );
   }
 }

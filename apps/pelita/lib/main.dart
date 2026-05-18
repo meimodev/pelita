@@ -4,6 +4,7 @@ import 'package:pelita_shared/pelita_shared.dart';
 import 'router.dart';
 
 void main() {
+  PLog.init();
   runApp(const ProviderScope(child: PelitaApp()));
 }
 

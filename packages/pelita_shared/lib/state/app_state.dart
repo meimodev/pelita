@@ -2,6 +2,8 @@ import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'plan_models.dart';
+
 // App locale. Default Indonesian.
 final localeProvider = StateProvider<Locale>((_) => const Locale('id'));
 
@@ -11,7 +13,7 @@ class AuthState {
 }
 
 class AuthNotifier extends StateNotifier<AuthState> {
-  AuthNotifier() : super(const AuthState(signedIn: true));
+  AuthNotifier() : super(const AuthState(signedIn: false));
   void toggle() => state = AuthState(signedIn: !state.signedIn);
   void signIn() => state = const AuthState(signedIn: true);
   void signOut() => state = const AuthState(signedIn: false);
@@ -122,6 +124,21 @@ class PlanElementsNotifier extends StateNotifier<List<PlanElement>> {
     list.insert(newIndex, item);
     state = list;
   }
+
+  void loadFromProposal(List<PlanElement> elements) {
+    state = List.of(elements);
+  }
+
+  void replaceAt(int index, PlanElement next) {
+    if (index < 0 || index >= state.length) return;
+    final list = [...state];
+    list[index] = next;
+    state = list;
+  }
+
+  void clear() {
+    state = const [];
+  }
 }
 
 final planElementsProvider =
@@ -140,3 +157,42 @@ final liveTimerProvider = StateNotifierProvider<LiveTimerNotifier, Duration>(
 
 // Tweaks panel-style preference: accent and font pair (parked for future, kept simple)
 final accentProvider = StateProvider<String>((_) => 'flame');
+
+// In-flight plan draft being authored. Cleared via reset gesture / new plan start.
+class CurrentPlanState {
+  final PlanDraft? draft;
+  final PublishedPlan? published;
+  const CurrentPlanState({this.draft, this.published});
+
+  CurrentPlanState copyWith({PlanDraft? draft, PublishedPlan? published}) =>
+      CurrentPlanState(
+        draft: draft ?? this.draft,
+        published: published ?? this.published,
+      );
+}
+
+class CurrentPlanNotifier extends StateNotifier<CurrentPlanState> {
+  CurrentPlanNotifier() : super(const CurrentPlanState());
+  void setDraft(PlanDraft draft) => state = CurrentPlanState(draft: draft);
+  void setPublished(PublishedPlan plan) =>
+      state = state.copyWith(published: plan);
+  void clear() => state = const CurrentPlanState();
+}
+
+final currentPlanProvider =
+    StateNotifierProvider<CurrentPlanNotifier, CurrentPlanState>(
+      (_) => CurrentPlanNotifier(),
+    );
+
+// Plans tab list: published plans the user has finalized this session.
+class PublishedPlansNotifier extends StateNotifier<List<PublishedPlan>> {
+  PublishedPlansNotifier() : super(const []);
+  void seed(List<PublishedPlan> plans) => state = List.of(plans);
+  void add(PublishedPlan plan) => state = [plan, ...state];
+  void clear() => state = const [];
+}
+
+final publishedPlansProvider =
+    StateNotifierProvider<PublishedPlansNotifier, List<PublishedPlan>>(
+      (_) => PublishedPlansNotifier(),
+    );

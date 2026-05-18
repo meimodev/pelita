@@ -62,18 +62,66 @@ esac
 # Interactive device selection
 if [[ -z "$DEVICE" ]]; then
   echo ""
-  echo "Attached devices:"
-  cd "$DIR" && flutter devices --machine 2>/dev/null | python3 -c "
-import json, sys
-for line in sys.stdin:
-    try:
-        d = json.loads(line)
-        print(f\"  {d['id']:30s} {d.get('name', '')}  ({d.get('targetPlatform', '')})\")
-    except: pass
-" 2>/dev/null || flutter devices 2>/dev/null
+  echo "Detecting devices..."
 
-  echo ""
-  read -r -p "Device ID (leave empty for auto-detect): " DEVICE
+  DEVICES_JSON="$(cd "$DIR" && flutter devices --machine 2>/dev/null || true)"
+
+  # Parse id|label pairs. Prefer python3, fall back to awk-ish parsing.
+  DEVICE_IDS=()
+  DEVICE_LABELS=()
+  if [[ -n "$DEVICES_JSON" ]] && command -v python3 >/dev/null 2>&1; then
+    while IFS=$'\t' read -r id label; do
+      [[ -z "$id" ]] && continue
+      DEVICE_IDS+=("$id")
+      DEVICE_LABELS+=("$label")
+    done < <(printf '%s' "$DEVICES_JSON" | python3 -c "
+import json, sys
+data = sys.stdin.read().strip()
+try:
+    devs = json.loads(data)
+except Exception:
+    devs = []
+    for line in data.splitlines():
+        try: devs.append(json.loads(line))
+        except: pass
+for d in devs:
+    name = d.get('name', '')
+    plat = d.get('targetPlatform', '')
+    sdk  = d.get('sdk', '')
+    label = f\"{name}  ({plat}{', ' + sdk if sdk else ''})\"
+    print(f\"{d.get('id','')}\t{label}\")
+")
+  fi
+
+  if [[ ${#DEVICE_IDS[@]} -eq 0 ]]; then
+    echo "No devices parsed. Falling back to manual entry."
+    (cd "$DIR" && flutter devices 2>/dev/null) || true
+    echo ""
+    read -r -p "Device ID (leave empty for auto-detect): " DEVICE
+  else
+    echo ""
+    echo "Select device:"
+    PS3="> "
+    options=()
+    for i in "${!DEVICE_IDS[@]}"; do
+      options+=("${DEVICE_LABELS[$i]} [${DEVICE_IDS[$i]}]")
+    done
+    options+=("auto-detect" "quit")
+    select choice in "${options[@]}"; do
+      [[ -z "$choice" ]] && { echo "Invalid choice."; continue; }
+      case "$choice" in
+        "auto-detect") DEVICE=""; break ;;
+        "quit")        exit 0 ;;
+        *)
+          idx=$((REPLY - 1))
+          if [[ $idx -ge 0 && $idx -lt ${#DEVICE_IDS[@]} ]]; then
+            DEVICE="${DEVICE_IDS[$idx]}"
+            break
+          fi
+          ;;
+      esac
+    done
+  fi
 fi
 
 # Build command

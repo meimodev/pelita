@@ -57,3 +57,32 @@ When implementing features, these spec-level rules drive design decisions:
 - **No paywalls, no premium tiers, no ads.** Donation-supported. Avoid introducing concepts that imply tiering.
 - **AI-assisted content must be flagged.** Any AI generation surface needs a "claimed by human" step before publish.
 - **Default-silent notifications** (opt-in only).
+
+## Design Context
+
+Visual/UX spec lives in `docs/pelita-comprehensive-spec.md` §21–22. This section is the distilled north star — read it before any design or UI work.
+
+### Users
+Christian leaders (pastors, worship/youth/kids ministry leads) planning weekly services. Mobile in hand, often on the move, often bilingual EN/ID — Indonesia-leaning but denomination-neutral (mainline Protestant, charismatic, non-denominational). Three soft roles emerge from behavior, not settings: anonymous → authenticated → contributor. Job to be done: assemble a coherent service (theme + sermon + games + songs) in minutes, trusting the source.
+
+### Brand Personality
+Reverent, quiet, well-made. Name "Pelita" = Indonesian for *oil lamp* (Psalm 119:105). Target feel: **candlelight in a quiet room** — warm, unhurried, crafted. Three words: **reverent, warm, restrained**. Voice in copy: plain, calm, second-person, never hype, never corporate, never "magical AI" framing.
+
+### Aesthetic Direction
+- **Light theme only in v1.** Tokens `night`/`liveBg` exist but reserved for Live/projection surfaces and AI-thinking moments. No full dark mode yet.
+- **Palette:** cream surface (`#FBF7F0`), flame primary (`#E8A53D`), night secondary (`#1A2238`). Sage success, ochre warning, brick destructive. Religious symbolism stays out of chrome — meaning lives in the content.
+- **Typography:** humanist serif for headings (Crimson Pro), clean mono/sans for body and labels (DM Mono, IBM Plex Mono). Avoid extreme weights. Eyebrow micro caps for section labels.
+- **Motion:** 250ms ease-out in / ease-in out. Purposeful, not decorative. AI thinking = 1.2s pulse. Always honor `reduce motion`.
+- **Reference moodboard:** Lectio 365 / Pray As You Go (devotional calm, serif-led, restrained) + Things 3 / Bear / iA Writer (craft-feel, typography-first, minimal chrome).
+- **Anti-references — must NOT feel like:**
+  - YouVersion / megachurch apps (busy feeds, heavy religious imagery, denominational chrome).
+  - Gamified / streaks / hype (no badges, no dopamine loops, no Duolingo nudging).
+  - AI-first / ChatGPT-wrapper aesthetic (no big chat boxes, no robot avatars, no neon gradients, no "magic" framing).
+
+### Design Principles
+1. **Reverent over flashy.** When in doubt, take the quieter choice. Whitespace, restraint, and typographic care beat color, ornament, and motion.
+2. **Bilingual-first.** Every label, error, and microcopy ships in EN + ID from day one via `pelita_shared/l10n`. Never hard-code user-facing strings.
+3. **AI is assistant, not author.** AI surfaces are always flagged, always require a human "claim" before publish, never imitate authorship.
+4. **Denomination-neutral chrome.** No crosses, doves, or tradition-specific iconography in UI. Sacred meaning belongs in user content, not chrome.
+5. **Respect attention.** Default-silent notifications, no gamification, no streaks, no urgency theater. The app should feel like a tool that gets out of the way.
+6. **Mobile-only mental model.** Design for one-handed phone use in a sanctuary, not a desktop retrofit. 44pt min touch targets, 8pt min spacing.

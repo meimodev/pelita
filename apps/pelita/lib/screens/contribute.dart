@@ -47,7 +47,11 @@ class ScreenContributeHome extends StatelessWidget {
     return PFrame(
       child: Column(
         children: [
-          PNav(title: 'Contribute', eyebrow: 'Free without compromise'),
+          PNav(
+            title: 'Contribute',
+            eyebrow: 'Free without compromise',
+            onBack: () => smartBack(context, fallback: '/account'),
+          ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(18, 4, 18, 110),
@@ -313,6 +317,7 @@ class _ScreenContributeFlowState extends State<ScreenContributeFlow> {
           PNav(
             title: 'Server infrastructure',
             eyebrow: 'Operation · recurring monthly',
+            onBack: () => smartBack(context, fallback: '/contribute'),
           ),
           Expanded(
             child: ListView(
@@ -657,6 +662,7 @@ class ScreenTransparencyReport extends StatelessWidget {
           PNav(
             title: '2024 in review',
             eyebrow: 'Transparency report',
+            onBack: () => smartBack(context, fallback: '/contribute'),
             trailing: [PCircleBtn(child: PIcon.share(color: PColors.ink))],
           ),
           Expanded(
@@ -826,7 +832,11 @@ class ScreenMyContributions extends StatelessWidget {
     return PFrame(
       child: Column(
         children: [
-          PNav(title: 'My contributions', eyebrow: '\$320 total · 12 months'),
+          PNav(
+            title: 'My contributions',
+            eyebrow: '\$320 total · 12 months',
+            onBack: () => smartBack(context, fallback: '/contribute'),
+          ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(18, 4, 18, 60),

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../data/demo_reset.dart';
 import '../ui/primitives.dart';
+import 'edge.dart';
 
 class _RowItem {
   final String label;
@@ -10,6 +12,7 @@ class _RowItem {
   final Color color;
   final bool danger;
   final String? route;
+  final VoidCallback? onAction;
   const _RowItem(
     this.label,
     this.value,
@@ -17,13 +20,14 @@ class _RowItem {
     this.color, {
     this.danger = false,
     this.route,
+    this.onAction,
   });
 }
 
-class ScreenAccountHome extends StatelessWidget {
+class ScreenAccountHome extends ConsumerWidget {
   const ScreenAccountHome({super.key});
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final lib = [
       _RowItem(
@@ -75,7 +79,8 @@ class ScreenAccountHome extends StatelessWidget {
         l.valueAIUsageThisMonth,
         PIcon.spark,
         PColors.flameDeep,
-        route: '/edge/ai-quota',
+        onAction: () =>
+            PSheet.showCenter(context, builder: (_) => const AIQuotaModal()),
       ),
     ];
     final settings = [
@@ -118,95 +123,133 @@ class ScreenAccountHome extends StatelessWidget {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(18, 0, 18, 100),
+              padding: const EdgeInsets.fromLTRB(
+                PSpace.gutter,
+                0,
+                PSpace.gutter,
+                PSpace.tabClear,
+              ),
               children: [
-                InkWell(
-                  onTap: () => context.push('/account/edit'),
-                  borderRadius: BorderRadius.circular(16),
-                  child: Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: pcardDecoration().copyWith(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      children: [
-                        const PAvatar(name: 'Eli Tanudjaja', size: 56),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Eli Tanudjaja',
-                                style: PType.serif(
-                                  size: 19,
-                                  weight: FontWeight.w500,
+                ThreeFingerLongPress(
+                  onTrigger: () {
+                    resetDemoState(ref);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Demo state reset'),
+                        duration: Duration(seconds: 2),
+                      ),
+                    );
+                    context.go('/welcome');
+                  },
+                  child: InkWell(
+                    onTap: () => context.push('/account/edit'),
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: pcardDecoration().copyWith(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        children: [
+                          const PAvatar(name: 'Eli Tanudjaja', size: 56),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Eli Tanudjaja',
+                                  style: PType.serif(
+                                    size: 19,
+                                    weight: FontWeight.w500,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                l.accountChurchRole,
-                                style: PType.sans(
-                                  size: 12,
-                                  color: PColors.mute,
+                                Text(
+                                  l.accountChurchRole,
+                                  style: PType.sans(
+                                    size: 12,
+                                    color: PColors.mute,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 8),
-                              Row(
-                                children: [
-                                  for (final (n, lbl) in [
-                                    ('11', l.accountStatPublished),
-                                    ('184', l.accountStatFollowers),
-                                    ('620', l.accountStatUps),
-                                  ])
-                                    Padding(
-                                      padding: const EdgeInsets.only(right: 14),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            n,
-                                            style: PType.sans(
-                                              size: 13,
-                                              weight: FontWeight.w600,
+                                const SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    for (final (n, lbl) in [
+                                      ('11', l.accountStatPublished),
+                                      ('184', l.accountStatFollowers),
+                                      ('620', l.accountStatUps),
+                                    ])
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          right: 14,
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            PCountUp(
+                                              to: int.tryParse(n) ?? 0,
+                                              style: PType.sans(
+                                                size: 13,
+                                                weight: FontWeight.w600,
+                                              ),
                                             ),
-                                          ),
-                                          Text(
-                                            lbl.toUpperCase(),
-                                            style: PType.eyebrow(),
-                                          ),
-                                        ],
+                                            Text(
+                                              lbl.toUpperCase(),
+                                              style: PType.eyebrow(),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                ],
-                              ),
-                            ],
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        PIcon.chev(color: PColors.mute),
-                      ],
+                          PIcon.chev(color: PColors.mute),
+                        ],
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 20),
-                Text(l.accountSectionLibrary, style: PType.eyebrow()),
-                const SizedBox(height: 8),
-                _Group(items: lib),
-                const SizedBox(height: 20),
-                Text(l.accountSectionPelita, style: PType.eyebrow()),
-                const SizedBox(height: 8),
-                _Group(items: pel),
-                const SizedBox(height: 20),
-                Text(l.accountSectionSettings, style: PType.eyebrow()),
-                const SizedBox(height: 8),
-                _Group(items: settings),
-                const SizedBox(height: 24),
-                Center(
-                  child: Text(
-                    l.accountFooter,
-                    style: PType.eyebrow(),
+                PFadeInRise(
+                  delay: PMotion.stagger,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l.accountSectionLibrary, style: PType.eyebrow()),
+                      const SizedBox(height: 8),
+                      _Group(items: lib),
+                    ],
                   ),
                 ),
+                const SizedBox(height: 20),
+                PFadeInRise(
+                  delay: PMotion.stagger * 2,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l.accountSectionPelita, style: PType.eyebrow()),
+                      const SizedBox(height: 8),
+                      _Group(items: pel),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+                PFadeInRise(
+                  delay: PMotion.stagger * 3,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l.accountSectionSettings, style: PType.eyebrow()),
+                      const SizedBox(height: 8),
+                      _Group(items: settings),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Center(child: Text(l.accountFooter, style: PType.eyebrow())),
               ],
             ),
           ),
@@ -229,9 +272,11 @@ class _Group extends StatelessWidget {
         children: [
           for (var i = 0; i < items.length; i++)
             InkWell(
-              onTap: items[i].route == null
-                  ? null
-                  : () => context.push(items[i].route!),
+              onTap:
+                  items[i].onAction ??
+                  (items[i].route == null
+                      ? null
+                      : () => context.push(items[i].route!)),
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -306,6 +351,7 @@ class ScreenEditProfile extends StatelessWidget {
         children: [
           PNav(
             title: l.editProfileTitle,
+            onBack: () => smartBack(context, fallback: '/account'),
             trailing: [
               TextButton(
                 onPressed: () => context.pop(),
@@ -454,7 +500,10 @@ class ScreenSettings extends StatelessWidget {
     return PFrame(
       child: Column(
         children: [
-          PNav(title: l.settingsTitle),
+          PNav(
+            title: l.settingsTitle,
+            onBack: () => smartBack(context, fallback: '/account'),
+          ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(18, 4, 18, 60),
@@ -623,6 +672,7 @@ class ScreenNotifications extends StatelessWidget {
         children: [
           PNav(
             title: l.notificationsTitle,
+            onBack: () => smartBack(context, fallback: '/account'),
             trailing: [
               TextButton(
                 onPressed: () {},
@@ -646,71 +696,34 @@ class ScreenNotifications extends StatelessWidget {
                   const SizedBox(height: 8),
                   for (final it in g.$2)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: pcardDecoration().copyWith(
-                          borderRadius: BorderRadius.circular(14),
+                      padding: const EdgeInsets.only(bottom: PSpace.sm),
+                      child: PListRow(
+                        padding: const EdgeInsets.all(PSpace.md),
+                        leading: PIconTile(
+                          size: 34,
+                          child: it.$1(color: it.$2, size: 16),
                         ),
-                        child: Row(
+                        title: it.$3,
+                        sub: it.$4,
+                        serifTitle: false,
+                        trailing: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            Container(
-                              width: 34,
-                              height: 34,
-                              decoration: BoxDecoration(
-                                color: PColors.creamWarm,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Center(
-                                child: it.$1(color: it.$2, size: 16),
-                              ),
+                            Text(
+                              it.$6,
+                              style: PType.mono(size: 10, color: PColors.mute),
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    it.$3,
-                                    style: PType.sans(
-                                      size: 14,
-                                      weight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    it.$4,
-                                    style: PType.sans(
-                                      size: 12,
-                                      color: PColors.mute,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  it.$6,
-                                  style: PType.mono(
-                                    size: 10,
-                                    color: PColors.mute,
-                                  ),
+                            if (it.$5) ...[
+                              const SizedBox(height: PSpace.xs),
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: PColors.flame,
                                 ),
-                                if (it.$5) ...[
-                                  const SizedBox(height: 4),
-                                  Container(
-                                    width: 8,
-                                    height: 8,
-                                    decoration: const BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: PColors.flame,
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -734,7 +747,11 @@ class ScreenFavorites extends StatelessWidget {
     return PFrame(
       child: Column(
         children: [
-          PNav(title: l.favoritesTitle, eyebrow: l.favoritesSavedCount(38)),
+          PNav(
+            title: l.favoritesTitle,
+            eyebrow: l.favoritesSavedCount(38),
+            onBack: () => smartBack(context, fallback: '/account'),
+          ),
           SizedBox(
             height: 38,
             child: ListView(
@@ -830,7 +847,10 @@ class ScreenFollowing extends StatelessWidget {
     return PFrame(
       child: Column(
         children: [
-          PNav(title: l.followingTitle),
+          PNav(
+            title: l.followingTitle,
+            onBack: () => smartBack(context, fallback: '/account'),
+          ),
           SizedBox(
             height: 38,
             child: ListView(
@@ -930,6 +950,7 @@ class ScreenTeams extends StatelessWidget {
           PNav(
             title: l.teamsTitle,
             eyebrow: l.teamsEyebrowCount(2),
+            onBack: () => smartBack(context, fallback: '/account'),
             trailing: [
               PCircleBtn(
                 bg: PColors.flame,
@@ -1079,7 +1100,10 @@ class ScreenLanguage extends ConsumerWidget {
     return PFrame(
       child: Column(
         children: [
-          PNav(title: l.languageTitle),
+          PNav(
+            title: l.languageTitle,
+            onBack: () => smartBack(context, fallback: '/account'),
+          ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(18, 4, 18, 60),
@@ -1180,8 +1204,9 @@ class _LangGroup extends StatelessWidget {
                         width: 22,
                         height: 22,
                         decoration: BoxDecoration(
-                          color:
-                              items[i].$2 ? PColors.flame : Colors.transparent,
+                          color: items[i].$2
+                              ? PColors.flame
+                              : Colors.transparent,
                           borderRadius: BorderRadius.circular(6),
                           border: items[i].$2
                               ? null
@@ -1205,8 +1230,9 @@ class _LangGroup extends StatelessWidget {
                         height: 20,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color:
-                              items[i].$2 ? PColors.flame : Colors.transparent,
+                          color: items[i].$2
+                              ? PColors.flame
+                              : Colors.transparent,
                           border: Border.all(
                             color: items[i].$2
                                 ? PColors.flame
@@ -1257,7 +1283,10 @@ class ScreenAbout extends StatelessWidget {
     return PFrame(
       child: Column(
         children: [
-          PNav(title: l.aboutTitle),
+          PNav(
+            title: l.aboutTitle,
+            onBack: () => smartBack(context, fallback: '/account'),
+          ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
@@ -1271,12 +1300,7 @@ class ScreenAbout extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Center(
-                  child: Text(
-                    l.aboutVersionLine,
-                    style: PType.eyebrow(),
-                  ),
-                ),
+                Center(child: Text(l.aboutVersionLine, style: PType.eyebrow())),
                 const SizedBox(height: 18),
                 Center(
                   child: SizedBox(

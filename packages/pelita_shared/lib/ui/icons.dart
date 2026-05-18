@@ -44,10 +44,12 @@ class PIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = color ?? DefaultTextStyle.of(context).style.color ?? Colors.black;
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(painter: _LineIconPainter(_draw, c, strokeWidth)),
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(painter: _LineIconPainter(_draw, c, strokeWidth)),
+      ),
     );
   }
 
@@ -625,18 +627,24 @@ class PIcon extends StatelessWidget {
 class PelitaMark extends StatelessWidget {
   final double size;
   final Color color;
+  final String? semanticLabel;
   const PelitaMark({
     super.key,
     this.size = 28,
     this.color = const Color(0xFFE8A53D),
+    this.semanticLabel,
   });
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    final paint = SizedBox(
       width: size,
       height: size,
       child: CustomPaint(painter: _MarkPainter(color)),
     );
+    if (semanticLabel == null) {
+      return ExcludeSemantics(child: paint);
+    }
+    return Semantics(image: true, label: semanticLabel, child: paint);
   }
 }
 

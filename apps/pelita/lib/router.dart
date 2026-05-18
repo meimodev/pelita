@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:pelita_shared/pelita_shared.dart';
 
 import 'screens/onboarding.dart';
 import 'screens/home.dart';
@@ -11,12 +12,10 @@ import 'screens/foundations.dart';
 import 'screens/tab_shell.dart';
 
 final appRouter = GoRouter(
-  initialLocation: '/welcome1',
+  initialLocation: '/welcome',
+  observers: [NavigationLogger()],
   routes: [
-    GoRoute(path: '/welcome1', builder: (_, _) => const ScreenWelcome1()),
-    GoRoute(path: '/welcome2', builder: (_, _) => const ScreenWelcome2()),
-    GoRoute(path: '/welcome3', builder: (_, _) => const ScreenWelcome3()),
-    GoRoute(path: '/signin', builder: (_, _) => const ScreenSignInModal()),
+    GoRoute(path: '/welcome', builder: (_, _) => const ScreenOnboarding()),
     GoRoute(path: '/post-signup', builder: (_, _) => const ScreenPostSignup()),
 
     // Tab shell with nested routes
@@ -27,18 +26,12 @@ final appRouter = GoRouter(
         GoRoute(path: '/home', builder: (_, _) => const ScreenHome()),
         GoRoute(path: '/plans', builder: (_, _) => const ScreenPlansList()),
         GoRoute(path: '/publish', builder: (_, _) => const ScreenMyContent()),
-        GoRoute(
-          path: '/account',
-          builder: (_, _) => const ScreenAccountHome(),
-        ),
+        GoRoute(path: '/account', builder: (_, _) => const ScreenAccountHome()),
       ],
     ),
 
     // Home detail
-    GoRoute(
-      path: '/home/search',
-      builder: (_, _) => const ScreenSearchEmpty(),
-    ),
+    GoRoute(path: '/home/search', builder: (_, _) => const ScreenSearchEmpty()),
     GoRoute(
       path: '/home/search/results',
       builder: (_, _) => const ScreenSearchResults(),
@@ -57,14 +50,6 @@ final appRouter = GoRouter(
       path: '/home/author',
       builder: (_, _) => const ScreenAuthorProfile(),
     ),
-    GoRoute(
-      path: '/home/add-to-plan',
-      builder: (_, _) => const ScreenAddToPlanSheet(),
-    ),
-    GoRoute(
-      path: '/home/report',
-      builder: (_, _) => const ScreenReportModal(),
-    ),
 
     // Plans flow
     GoRoute(path: '/plans/new', builder: (_, _) => const ScreenNewPlanSetup()),
@@ -76,11 +61,7 @@ final appRouter = GoRouter(
       path: '/plans/new/proposal',
       builder: (_, _) => const ScreenStarterProposal(),
     ),
-    GoRoute(path: '/plans/swap', builder: (_, _) => const ScreenSwapSheet()),
-    GoRoute(
-      path: '/plans/editor',
-      builder: (_, _) => const ScreenPlanEditor(),
-    ),
+    GoRoute(path: '/plans/editor', builder: (_, _) => const ScreenPlanEditor()),
     GoRoute(
       path: '/plans/editor/element',
       builder: (_, _) => const ScreenElementEditor(),
@@ -89,22 +70,11 @@ final appRouter = GoRouter(
       path: '/plans/editor/reorder',
       builder: (_, _) => const ScreenReorderMode(),
     ),
-    GoRoute(
-      path: '/plans/share',
-      builder: (_, _) => const ScreenShareDialog(),
-    ),
-    GoRoute(
-      path: '/plans/finalize',
-      builder: (_, _) => const ScreenFinalize(),
-    ),
+    GoRoute(path: '/plans/finalize', builder: (_, _) => const ScreenFinalize()),
     GoRoute(path: '/plans/live', builder: (_, _) => const ScreenLiveMode()),
     GoRoute(path: '/plans/past', builder: (_, _) => const ScreenPastArchive()),
 
     // Publish flow
-    GoRoute(
-      path: '/publish/type',
-      builder: (_, _) => const ScreenTypePicker(),
-    ),
     GoRoute(
       path: '/publish/sermon/start',
       builder: (_, _) => const ScreenSermonStart(),
@@ -125,14 +95,7 @@ final appRouter = GoRouter(
       path: '/publish/sermon/preview',
       builder: (_, _) => const ScreenSermonPreview(),
     ),
-    GoRoute(
-      path: '/publish/sermon/publish',
-      builder: (_, _) => const ScreenPublishDialog(),
-    ),
-    GoRoute(
-      path: '/publish/game',
-      builder: (_, _) => const ScreenGameEditor(),
-    ),
+    GoRoute(path: '/publish/game', builder: (_, _) => const ScreenGameEditor()),
     GoRoute(path: '/publish/song', builder: (_, _) => const ScreenSongForm()),
 
     // Account flow
@@ -196,10 +159,6 @@ final appRouter = GoRouter(
       builder: (_, _) => const ScreenSuspended(),
     ),
     GoRoute(
-      path: '/edge/ai-quota',
-      builder: (_, _) => const ScreenAIQuotaModal(),
-    ),
-    GoRoute(
       path: '/edge/delete',
       builder: (_, _) => const ScreenDeleteAccount(),
     ),
@@ -217,9 +176,6 @@ final appRouter = GoRouter(
     ),
 
     // Foundations
-    GoRoute(
-      path: '/foundations',
-      builder: (_, _) => const ScreenFoundations(),
-    ),
+    GoRoute(path: '/foundations', builder: (_, _) => const ScreenFoundations()),
   ],
 );

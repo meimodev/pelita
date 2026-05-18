@@ -39,6 +39,21 @@ class PRadii {
   static const pill = 999.0;
 }
 
+// Spacing scale. 4-based with semantic stops; screen `gutter` is 18 to match
+// existing chrome. Use these instead of magic numbers in screens.
+class PSpace {
+  static const xs = 4.0;
+  static const sm = 8.0;
+  static const md = 12.0;
+  static const lg = 16.0;
+  static const xl = 24.0;
+  static const xxl = 32.0;
+  static const gutter = 18.0;
+  // Bottom pad for scrolling content above the tab bar (consumer should still
+  // honor MediaQuery.viewPadding.bottom).
+  static const tabClear = 96.0;
+}
+
 class PShadows {
   static const sm = <BoxShadow>[
     BoxShadow(color: Color(0x0A1A2238), blurRadius: 2, offset: Offset(0, 1)),
